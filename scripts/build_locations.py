@@ -122,8 +122,8 @@ def geocode(ibukota, approx_lat, approx_lon, province):
 
 def bmkg_point(adm4):
     time.sleep(1.1)  # BMKG: 60 req/menit
-    r = session.get("https://api.bmkg.go.id/publik/prakiraan-cuaca",
-                     params={"adm4": adm4}, headers=UA, timeout=30, allow_redirects=False)
+    r = session.get(f"https://www.bmkg.go.id/publik/cuaca/{adm4}",
+                    headers=UA, timeout=30, allow_redirects=False)
     if r.status_code != 200:
         return None
     lok = r.json().get("lokasi", {})

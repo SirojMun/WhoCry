@@ -1,4 +1,4 @@
-"""Kolektor prakiraan cuaca publik BMKG (api.bmkg.go.id), dipakai sebagai pembanding.
+"""Kolektor prakiraan cuaca publik BMKG (www.bmkg.go.id/publik), dipakai sebagai pembanding.
 
 Satu request per kelurahan (kode adm4); batas 60 request/menit per IP.
 Data wajib mencantumkan BMKG sebagai sumber.
@@ -11,7 +11,8 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
-URL = "https://api.bmkg.go.id/publik/prakiraan-cuaca"
+# Alamat lama api.bmkg.go.id/publik/prakiraan-cuaca?adm4=... dialihkan (301) ke sini sejak 11 Desember 2026.
+URL = "https://www.bmkg.go.id/publik/cuaca/{adm4}"
 FIELDS = ["t", "hu", "tcc", "tp", "ws", "wd_deg", "weather", "weather_desc", "vs"]
 
 
@@ -45,7 +46,7 @@ def collect(locations, session=None, pause_s=1.1):
     frames, failed = [], []
     for loc in locations.itertuples():
         try:
-            r = session.get(URL, params={"adm4": loc.adm4_bmkg}, timeout=30, allow_redirects=False)
+            r = session.get(URL.format(adm4=loc.adm4_bmkg), timeout=30, allow_redirects=False)
             r.raise_for_status()
             df = parse_forecast(r.json())
             df.insert(0, "adm4", loc.adm4_bmkg)
