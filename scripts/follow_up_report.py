@@ -25,7 +25,7 @@ from whocry import settings
 from whocry.data.stations import parse_iem, parse_iem_rain
 from whocry.evaluate import diebold_mariano
 from whocry.features.build import TARGET_NAMES, inverse_targets
-from whocry.realtime.app_data import CALIBRATION, RAIN_EVENT_MM, window_totals
+from whocry.realtime.app_data import RAIN_EVENT_MM, window_totals
 
 VIOLET = "#7a5bd0"
 NAIVE = {"Nilai terakhir": "persistence_S0_s0", "Nilai 24 jam lalu": "seasonal_naive_S0_s0", "Klimatologi": "climatology_S0_s0"}
@@ -383,7 +383,7 @@ def rain_auc(port, sources, issued, pairs, draws=1000):
 
 def chance_table(a, ports, t):
     """Peluang hujan 6 jam ala aplikasi (GRU, dikalibrasi terhadap arsip ECMWF 2024) dan seberapa sering hujannya terjadi."""
-    calib, rows = json.loads(CALIBRATION.read_text(encoding="utf-8")), []
+    calib, rows = json.loads((settings.ROOT / "config" / "peluang_hujan_ecmwf.json").read_text(encoding="utf-8")), []
     for name, port in ports.items():
         q = np.flatnonzero(t["idx"][:, 1] == REGIONS.index(port.adm2))
         valid = port.valid(t["issued"][q])
@@ -486,7 +486,7 @@ def part_station(a, figs):
         d = d.assign(isi=[f"{r.selisih:+.3f} [{r.lo:+.3f}, {r.hi:+.3f}]" for r in d.itertuples()], pasangan=d["a"] + " − " + d["b"])
         out += [f"### Hujan di {port}, {kind}: AUC", "", md(g.dropna(axis=1, how="all").drop(columns=["bandara", "bagian"]).astype({"n": str}), ".3f", False), "", "Selisih AUC dan selang 95%:", "",
                 d.pivot(index="kasus", columns="pasangan", values="isi").loc[list(g["kasus"]), list(dict.fromkeys(d["pasangan"]))].rename_axis(None).to_markdown(disable_numparse=True), ""]
-    return out + ["### Tambahan, tidak ada di rancangan: peluang hujan 6 jam di aplikasi", "", "GRU dengan masukan final dan kurva `config/peluang_hujan.json`, seluruh masa uji. Hujan di bandara = ada laporan hujan dalam 6 jam itu, berapa pun jumlahnya.", "",
+    return out + ["### Tambahan, tidak ada di rancangan: peluang hujan 6 jam di aplikasi", "", "GRU dengan masukan final dan kurva `config/peluang_hujan_ecmwf.json`, yang dipakai aplikasi sampai 28 Desember 2026, seluruh masa uji. Hujan di bandara = ada laporan hujan dalam 6 jam itu, berapa pun jumlahnya.", "",
                   md(chance, ".0f", False), ""]
 
 

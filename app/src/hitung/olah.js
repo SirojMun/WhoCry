@@ -7,6 +7,8 @@ const BESAR = 60, BISA = 35, GERAH = 38, SANGAT_GERAH = 41, DINGIN = 18, LEMBAP 
 const KEGIATAN = [["jemur", [[7, 16]], 3], ["olahraga", [[5, 9], [16, 19]], 2], ["motor", [[5, 21]], 2]];
 const ARAH = ["utara", "timur laut", "timur", "tenggara", "selatan", "barat daya", "barat", "barat laut"];
 
+export const SASARAN = ["temperature_2m", "relative_humidity_2m", "cloud_cover", "precipitation"];
+
 const jumlah = a => a.reduce((s, x) => s + x, 0), rata = a => jumlah(a) / a.length;
 export const iso = t => new Date(t).toISOString().slice(0, 16) + "Z";
 
@@ -16,6 +18,13 @@ export function bulat(x, d = 0) {
   const k = 10 ** d;
   return Math.abs(x * 2 ** (d + 1) % 2) === 1 ? 2 * Math.round(x * k / 2) / k : +x.toFixed(d);
 }
+
+/** Rata-rata prediksi model dan prakiraan ECMWF untuk jam yang sama; lebih tepat daripada masing-masing (reports/uji_lanjutan.md). */
+export const gabung = (y, depan) => y.map((x, i) => x.map((v, k) => {
+  const e = depan[SASARAN[k]][i];
+  if (e == null) throw new Error("prakiraan ECMWF berlubang");
+  return (v + e) / 2;
+}));
 
 // ---------- Turunan cuaca ----------
 
@@ -107,7 +116,7 @@ export function berkasWilayah({ kode, terbit, y, h, model, bmkg }) {
   const lokal = +terbit + 7 * JAM, peluang = peluangHujan(y.map(x => x[3]), model.hujan), rasa = y.map(x => terasa(x[0], x[1])), kini = v => h[v].at(-1);
   const lalu = h.time.map((_, i) => [h.temperature_2m[i], h.relative_humidity_2m[i], h.cloud_cover[i], h.precipitation[i]]);
   return {
-    versi: 1, kode, terbit: iso(terbit), model: model.nama,
+    versi: 1, kode, terbit: iso(terbit), model: `${model.nama}+ecmwf`,
     kini: { t: bulat(kini("temperature_2m"), 1), rh: bulat(kini("relative_humidity_2m")), cc: bulat(kini("cloud_cover")), p: bulat(kini("precipitation"), 1),
             terasa: bulat(terasa(kini("temperature_2m"), kini("relative_humidity_2m"))), angin: bulat(kini("wind_speed_10m")), dari: kini("wind_direction_10m") == null ? null : ARAH[bulat(kini("wind_direction_10m") / 45) % 8] },
     ringkasan: [0, 6, 12, 18].map(j => ringkasan(lokal + j * JAM, peluang.slice(j / JENDELA), rasa.slice(j))),

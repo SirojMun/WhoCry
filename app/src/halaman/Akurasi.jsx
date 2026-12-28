@@ -40,9 +40,10 @@ export function Akurasi({ kini, wilayah, suasana, berkas }) {
         { nama: "Kenyataan", warna: WARNA.nyata, gaya: "putus", titik: lalu[v1].nyata.map((x, i) => [i + 1, x]) }]} />
       <h3>Peluang hujan waktu itu, dan yang terjadi</h3>
       <ol class="cek">{lalu.hujan.map((p, i) => <li key={i}><span class="kecil">{jendela(lalu.terbit, i)}</span><strong>{p}%</strong><span class={lalu.hujan_nyata[i] ? "turun ya" : "turun"}>{lalu.hujan_nyata[i] ? "Hujan" : "Tidak"}</span></li>)}</ol>
+      <p class="kecil">"Hujan" di sini berarti minimal 1 mm menurut data ECMWF, karena alat ukur tidak ada di semua daerah.</p>
       <Rincian judul="Lihat per jam" kolom={["Jam", "Suhu", "Nyata", "Lembap", "Nyata"]} baris={lalu.t.prediksi.map((x, i) => [`${besar(hari(wib(geser(lalu.terbit, i + 1)).kunci, kini))} ${pukul(geser(lalu.terbit, i + 1))}`, `${angka(x, 1)}°`, `${angka(lalu.t.nyata[i], 1)}°`, `${angka(lalu.rh.prediksi[i])}%`, `${angka(lalu.rh.nyata[i])}%`])} />
     </Pita>}
-    {a?.hujan.length > 0 && <Pita urutan={2} suasana={suasana} judul="Kalau disebut 70%, benar hujan?" keterangan={`Semua daerah, 30 hari sampai ${hari(wib(a.dihitung).kunci, kini)}. Idealnya kedua tanda berimpit.`}>
+    {a?.hujan.length > 0 && <Pita urutan={2} suasana={suasana} judul="Kalau disebut 70%, benar hujan?" keterangan="Dicocokkan dengan laporan hujan di bandara Semarang dan YIA, 2025–2026. Idealnya kedua tanda berimpit.">
       <ul class="jujur">{a.hujan.map(g => <li key={g.disebut}>
         <svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5H100" /></svg>
         <i class="disebut" style={{ left: `${g.disebut}%` }} /><i class="terjadi" style={{ left: `${g.terjadi}%` }} /><span>Disebut {g.disebut}%, hujan turun {g.terjadi}%</span></li>)}</ul>

@@ -47,12 +47,18 @@ def test_rain_chance_per_window_and_bounds():
     assert A.rain_chance(mm, CALIB).tolist() == [[5, 50, 5, 95]]       # tidak pernah menjanjikan 0% atau 100%
 
 
-def test_saved_calibration_is_increasing_and_honest():
+def test_saved_calibration_is_increasing_and_beats_the_alternatives():
     c = A.load_calibration()
     curves = np.array(c["peluang"])
     assert curves.shape == (4, len(c["mm"])) and (np.diff(curves, axis=1) >= 0).all()
     assert curves.min() >= 0 and curves.max() <= 1
-    assert all(abs(r["disebut"] - r["terjadi"]) <= 5 for r in c["uji_silang"]["semua"])
+    # dicocokkan dengan laporan hujan di bandara pada 2025-2026, data yang tidak dipakai saat menyusun kurvanya
+    assert set(c["uji_2025_2026"]) == {"Semarang", "YIA"}
+    for r in c["uji_2025_2026"].values():
+        assert r["brier_baru"] < min(r["brier_lama"], r["brier_frekuensi_2024"])
+    said, seen = ([r[k] for r in c["uji_bandara"]] for k in ("disebut", "terjadi"))
+    assert said == sorted(said) and seen == sorted(seen)
+    assert max(abs(a - b) for a, b in zip(said, seen)) <= 10
 
 
 MILD = np.full(24, 30.0)

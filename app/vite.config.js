@@ -27,7 +27,7 @@ const dataLokal = { name: "whocry-data", configureServer: s => { s.middlewares.u
 
 // Halaman hanya boleh menghubungi alamat di sini; permintaan ke alamat lain ditolak browser. Data untuk aplikasi HP datang
 // langsung dari Open-Meteo dan BMKG, sedangkan versi web hanya berbicara dengan servernya sendiri.
-const LUAR = ["https://api.open-meteo.com", "https://www.bmkg.go.id"];
+const LUAR = ["https://api.open-meteo.com", "https://single-runs-api.open-meteo.com", "https://www.bmkg.go.id"];
 const pagar = mandiri => ({
   name: "whocry-pagar", apply: "build",
   transformIndexHtml: html => (mandiri ? html.replace(/<link rel="(manifest|icon|apple-touch-icon)".*\n/g, "") : html).replace('<meta charset="utf-8">', `$&

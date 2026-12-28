@@ -15,8 +15,9 @@ export const tiap = (balasan, f) => balasan.map(({ hourly }, i) => ({ hourly: Ob
 const potong = (s, awal, akhir) => tiap(s.isi, x => x.slice(awal - s.awal, akhir - s.awal + 1));
 const utuh = (balasan, n) => balasan.every(({ hourly }) => Object.values(hourly).every(x => x.length === n && x.every(v => v != null)));
 
-/** unduh(awal, akhir): balasan Open-Meteo semua lokasi; pembaruan(): lihat hitunganTerakhir; baca() dan tulis(s): simpanan di HP; jam(): jam sekarang. */
-export function gudang({ unduh, pembaruan, baca, tulis, jam }) {
+/** unduh(awal, akhir): balasan Open-Meteo semua lokasi; pembaruan(): lihat hitunganTerakhir; baca() dan tulis(s): simpanan di HP; jam(): jam sekarang;
+    jauh: berapa jam ke depan yang selalu diminta, 0 untuk data sampai jam sekarang. */
+export function gudang({ unduh, pembaruan, baca, tulis, jam, jauh = 0 }) {
   let antre = Promise.resolve(), simpanan;                                          // { awal, sampai, run, siap, dicek, isi }
 
   async function ambil(awal, akhir) {
@@ -29,7 +30,7 @@ export function gudang({ unduh, pembaruan, baca, tulis, jam }) {
       else if (s && p.run > s.run) s = { ...s, sampai: Math.min(s.sampai, s.run + BERKALA - 1) };
       s = { awal, sampai: awal - 1, isi: null, ...s, run: Math.max(p?.run ?? 0, s?.run ?? 0), siap: p?.siap ?? 0, dicek: kini };
     }
-    const depan = awal < s.awal && [awal, s.awal - 1], belakang = akhir > s.sampai && [s.sampai + 1, akhir < kini ? akhir : Math.max(akhir, s.siap + BERKALA + 1)];
+    const depan = awal < s.awal && [awal, s.awal - 1], belakang = akhir > s.sampai && [s.sampai + 1, akhir < kini ? akhir : Math.max(akhir, s.siap + BERKALA + 1 + jauh)];
     const [a, b] = await Promise.all([depan, belakang].map(r => r && unduh(...r))), bagian = [a, s.isi && potong(s, s.awal, s.sampai), b].filter(Boolean);
     const lengkap = (!a || utuh(a, depan[1] - depan[0] + 1)) && (!b || utuh(b, belakang[1] - belakang[0] + 1));
     s = { ...s, awal: Math.min(awal, s.awal), sampai: belakang ? belakang[1] : s.sampai, isi: bagian.reduce((p, q) => tiap(p, (x, i, v) => x.concat(q[i].hourly[v]))) };

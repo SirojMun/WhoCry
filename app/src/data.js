@@ -2,7 +2,8 @@
 import { useEffect, useState } from "preact/hooks";
 import { minta } from "#minta";
 
-const SIMPANAN = "whocry-data-1", MENIT = 6e4;
+const SIMPANAN = "whocry-data-2", MENIT = 6e4;
+globalThis.caches?.delete("whocry-data-1").catch(() => {});                                  // prediksi sebelum dirata-rata dengan prakiraan ECMWF
 export const ALAMAT = {
   wilayah: kode => `/data/wilayah/${kode}.json`, peta: "/data/peta.json", angin: "/data/angin.json",
   akurasi: "/data/akurasi.json", akurasiWilayah: kode => `/data/akurasi/${kode}.json`, peringatan: "/peringatan.json",

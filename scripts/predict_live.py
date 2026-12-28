@@ -34,7 +34,8 @@ def main():
     args = ap.parse_args()
 
     locations = pd.read_csv(settings.LOCATIONS_CSV, dtype={"adm2": str, "adm4_bmkg": str})
-    hourly, now = fetch_latest(locations)
+    data, now = fetch_latest(locations, ahead=settings.HORIZON_HOURS)
+    hourly, ahead = data[data["time"] <= now], data[data["time"] > now]
     artifact = load_artifact(args.model_dir or args.out / "models" / "current", locations)
     pred = forecast(hourly, locations, artifact)
 
@@ -57,7 +58,7 @@ def main():
         wind_path.write_text(json.dumps(fetch_wind_grid(), separators=(",", ":")))
 
     if artifact is not None:   # tanpa model terlatih, peluang hujannya tidak berarti
-        app_data.write(out / "app", app_data.build(pred, hourly, locations, app_data.load_calibration(),
+        app_data.write(out / "app", app_data.build(app_data.blend(pred, ahead), hourly, locations, app_data.load_calibration(),
                                                    app_data.read_bmkg(args.bmkg), json.loads(wind_path.read_text())))
 
     new_events = process(pred, locations, out / "alerts_state.json")

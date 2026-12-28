@@ -46,6 +46,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app
+          git add app ecmwf
           git commit -q -m "Akurasi $(date -u +'%Y-%m-%d')" || exit 0
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done

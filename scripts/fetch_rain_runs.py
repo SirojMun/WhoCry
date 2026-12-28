@@ -6,36 +6,39 @@ Satu prakiraan tiap 36 jam, bergantian pukul 00 dan 12 UTC. Butuh sekitar 200 da
 dimulai pertengahan Maret 2024, dan yang sebelum November 2024 adalah hitungan ulang dengan IFS versi 49r1, bukan prakiraan aslinya.
 """
 
+import json
 import time
-from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import pandas as pd
+import requests
 
-from compare_ecmwf import SINGLE_RUNS_URL
 from whocry import settings
-from whocry.data.openmeteo import _get, make_session
+from whocry.data.openmeteo import SINGLE_RUNS_URL, _get, make_session
 
 RUNS = pd.date_range("2024-03-14", "2024-12-29", freq="36h")
-OUT = settings.ROOT / "outputs" / "lanjutan" / "hujan_2024_semarang.npz"
+OUT = settings.ROOT / "outputs" / "lanjutan" / "hujan_2024_semarang.json"
 
 
 def main():
-    place = pd.read_csv(settings.LOCATIONS_CSV, dtype={"adm2": str}).set_index("adm2").loc["33.74"]
-
-    def one(run):
-        t0 = time.time()
-        d = _get(make_session(), SINGLE_RUNS_URL, dict(latitude=place["lat"], longitude=place["lon"], hourly="precipitation", models=settings.OPENMETEO_MODEL,
-                                                       run=f"{run:%Y-%m-%dT%H:%M}", forecast_days=2))["hourly"]
-        assert d["time"][0] == f"{run:%Y-%m-%dT%H:%M}" and len(d["time"]) == 48
-        time.sleep(max(0, 0.8 - (time.time() - t0)))              # paling banyak 5 permintaan per detik, di bawah batas 600 per menit
-        return d["precipitation"]
-
-    with ThreadPoolExecutor(4) as ex:
-        mm = np.array(list(ex.map(one, RUNS)), "float32")
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(OUT, run=RUNS.to_numpy(), mm=mm)
-    print(len(RUNS), "prakiraan; kosong:", int(np.isnan(mm[:, 1:]).sum()), "->", OUT)
+    place, session = pd.read_csv(settings.LOCATIONS_CSV, dtype={"adm2": str}).set_index("adm2").loc["33.74"], make_session()
+    got = json.loads(OUT.read_text()) if OUT.exists() else {}      # prakiraan yang sudah ada dilewati; null = tidak ada di arsip
+    for i, run in enumerate(f"{r:%Y-%m-%dT%H:%M}" for r in RUNS):
+        if run in got:
+            continue
+        try:
+            d = _get(session, SINGLE_RUNS_URL, dict(latitude=place["lat"], longitude=place["lon"], hourly="precipitation", models=settings.OPENMETEO_MODEL, run=run, forecast_days=2))["hourly"]
+            assert d["time"][0] == run and len(d["time"]) == 48
+            got[run] = d["precipitation"]
+        except requests.HTTPError as e:
+            if e.response.status_code != 400:
+                raise
+            got[run] = None
+        OUT.write_text(json.dumps(got))
+        time.sleep(0.3)
+        if i % 20 == 0:
+            print(time.strftime("%H.%M.%S"), i, "dari", len(RUNS), flush=True)
+    print(len(got), "prakiraan; tidak tersedia:", [r for r, v in got.items() if v is None], flush=True)
 
 
 if __name__ == "__main__":

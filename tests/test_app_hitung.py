@@ -79,11 +79,17 @@ def test_app_matches_python(tmp_path, seed, issued):
     codes = [a for i, a in enumerate(LOC["adm2"]) if i % 5]               # sebagian wilayah tanpa prakiraan BMKG
     replies = {a: bmkg_reply(rng, issued) for a in codes}
     slots = pd.concat([parse_forecast(r).assign(adm2=a, fetched_at=issued) for a, r in replies.items()], ignore_index=True)
-    files = app_data.build(varied, hourly, LOC, calib, bmkg=slots)
+    # prakiraan ECMWF 24 jam ke depan; aplikasi merata-ratakannya sendiri dengan prediksi yang sama
+    hours = pd.date_range(issued + pd.Timedelta(hours=1), periods=24, freq="h")
+    ahead = [dict(hourly=dict(time=[int(t.timestamp()) for t in hours.tz_localize("UTC")], temperature_2m=np.round(rng.uniform(15, 35, 24), 1).tolist(),
+                              relative_humidity_2m=rng.integers(40, 101, 24).tolist(), cloud_cover=rng.integers(0, 101, 24).tolist(),
+                              precipitation=np.round(rng.exponential(1, 24) * (rng.random(24) < 0.4), 1).tolist())) for _ in range(n)]
+    ecmwf = pd.concat([pd.DataFrame(r["hourly"]).assign(adm2=a, time=hours) for a, r in zip(LOC["adm2"], ahead)], ignore_index=True)
+    files = app_data.build(app_data.blend(varied, ecmwf), hourly, LOC, calib, bmkg=slots)
 
     info, weights = export(artifact, LOC, calib)
     grid = lambda df: df[TARGET_NAMES].to_numpy().reshape(n, 24, 4)
-    for name, obj in (("model.json", info), ("masukan.json", reply), ("python.json", dict(prediksi=grid(varied).tolist(), bmkg=replies))):
+    for name, obj in (("model.json", info), ("masukan.json", reply), ("python.json", dict(prediksi=grid(varied).tolist(), bmkg=replies, depan=ahead))):
         (tmp_path / name).write_text(json.dumps(obj), encoding="utf-8")
     (tmp_path / "bobot.bin").write_bytes(weights)
     subprocess.run(["node", settings.ROOT / "tests" / "hitung.mjs", tmp_path], check=True, timeout=60)
