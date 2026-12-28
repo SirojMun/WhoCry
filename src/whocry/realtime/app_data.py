@@ -18,7 +18,7 @@ HOUR = pd.Timedelta(hours=1)
 CALIBRATION = settings.ROOT / "config" / "peluang_hujan.json"
 
 WINDOW_H = 6                      # hujan disajikan per 6 jam; tebakan per jam terlalu sering keliru
-RAIN_EVENT_MM = 1.0               # "hujan" = minimal 1 mm dalam satu jendela
+RAIN_EVENT_MM = 1.0               # "hujan" menurut data ECMWF = minimal 1 mm dalam satu jendela
 LIKELY, POSSIBLE = 60, 35         # peluang (%): "kemungkinan besar" dan "bisa jadi" hujan
 HOT, VERY_HOT, COLD = 38, 41, 18  # °C terasa. Hari biasa di Semarang sudah 37, jadi "gerah" mulai 38
 DAMP = 85                         # kelembapan (%) yang membuat jemuran sulit kering
@@ -26,6 +26,20 @@ DAMP = 85                         # kelembapan (%) yang membuat jemuran sulit ke
 # kegiatan: (rentang jam WIB yang wajar, lama dalam jam)
 ACTIVITIES = {"jemur": ([(7, 16)], 3), "olahraga": ([(5, 9), (16, 19)], 2), "motor": ([(5, 21)], 2)}
 DIRECTIONS = ["utara", "timur laut", "timur", "tenggara", "selatan", "barat daya", "barat", "barat laut"]
+
+
+def blend(pred, ecmwf):
+    """Rata-rata prediksi model dan prakiraan ECMWF untuk jam yang sama; lebih tepat daripada masing-masing (reports/uji_lanjutan.md).
+
+    ecmwf: tabel adm2, time, dan variabel sasaran. Semua jam sasaran harus ada.
+    """
+    keys = pd.MultiIndex.from_frame(pred[["adm2", "valid_time"]])
+    other = ecmwf.set_index(["adm2", "time"])[TARGET_NAMES].reindex(keys).to_numpy(dtype="float64")
+    if not np.isfinite(other).all():
+        raise ValueError("prakiraan ECMWF tidak lengkap")
+    out = pred.assign(model=pred["model"] + "+ecmwf")
+    out[TARGET_NAMES] = (pred[TARGET_NAMES].to_numpy(dtype="float64") + other) / 2
+    return out
 
 
 # ---------- Turunan cuaca ----------

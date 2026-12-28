@@ -38,7 +38,7 @@ Kebutuhan disusun dari pemeriksaan terhadap prediksi realtime yang berjalan seja
 |---|---|---|
 | 1 | Prediksi yang dijadwalkan tiap jam hanya terbit 306 kali dalam 1.911 jam (16%). Jarak antarterbit median 6 jam, terpanjang 26 jam. | M1; jadwal dipicu dari luar GitHub |
 | 2 | Hujan per jam sulit ditebak: 49% jam hujan tertangkap dan 68% dugaan hujan keliru. Untuk rentang 6 jam, 75% tertangkap dan 38% keliru. (a) | F1: hujan disajikan sebagai peluang per 6 jam |
-| 3 | Setelah dikalibrasi, peluang yang disebut mendekati kejadian sebenarnya (Tabel 5.1). | F1, F2 |
+| 3 | Peluang hujan yang dikalibrasi terhadap data ECMWF terlalu tinggi bila dibandingkan dengan laporan bandara: saat disebut sekitar 71%, hujan dilaporkan pada 48% kejadian di Semarang dan 41% di YIA. | F1, F2: peluang dikalibrasi terhadap laporan bandara (Tabel 5.1) |
 | 4 | Hujan ≥10 mm/jam tercatat 65 kali pada data ECMWF selama masa berjalan, sedangkan nilai tertinggi dari seluruh prediksi hanya 9,6 mm/jam. (b) | F5, F8: peringatan diambil dari BMKG |
 | 5 | Di dua bandara, galat suhu WhoCry lebih kecil daripada prakiraan BMKG (Semarang 1,31 dan 1,62 °C; YIA 0,98 dan 1,58 °C), tetapi lebih besar daripada nilai stasiun 24 jam sebelumnya (1,05 dan 0,72 °C). (c) | F6, F7: tebakan "sama seperti kemarin" selalu ikut ditampilkan |
 | 6 | Sejak 11 Desember 2026, prakiraan BMKG tidak lagi memuat jumlah hujan. | F5, F7: pembanding BMKG memakai suhu, kelembapan, dan keadaan cuaca |
@@ -188,11 +188,11 @@ Kalimat ringkasan, peluang hujan, dan waktu terbaik dihitung satu kali di server
 
 *Gambar 5.3 Arsitektur versi Android. Garis putus-putus menunjukkan isi yang dibawa di dalam berkas APK.*
 
-Bobot model, kurva peluang hujan, dan batas wilayah dibawa di dalam APK. Aplikasi mengambil data cuaca 40 wilayah sekaligus karena varian S4 memerlukan cuaca wilayah tetangga, lalu menghitung prediksi di ponsel. Hasilnya diuji terhadap program Python yang dipakai penelitian; pada 40 wilayah, selisih terbesarnya 0,01 dalam satuan tiap variabel.
+Bobot model, kurva peluang hujan, dan batas wilayah dibawa di dalam APK. Aplikasi mengambil data cuaca 40 wilayah sekaligus karena varian S4 memerlukan cuaca wilayah tetangga, lalu menghitung prediksi di ponsel dan merata-ratakannya dengan prakiraan ECMWF untuk 24 jam ke depan (bagian 5.4). Hasil hitungannya diuji terhadap program Python yang dipakai penelitian; pada 40 wilayah, selisih terbesarnya 0,01 dalam satuan tiap variabel.
 
 Data cuaca disimpan di ponsel, dan yang diunduh hanya bagian yang berubah. ECMWF memperbarui hitungannya tiap 6 jam, dan pembaruan itu hanya mengubah nilai sejak jam mulai hitungan yang baru. Aplikasi menanyakan waktu pembaruan terakhir, lalu mengunduh jam yang berubah beserta beberapa jam berikutnya. Sampai pembaruan berikutnya terbit, data cuaca tidak perlu diunduh lagi.
 
-Open-Meteo membatasi pemakaian gratis untuk tiap alamat internet, yaitu 600 panggilan per menit, 5.000 per jam, dan 10.000 per hari ([ketentuan Open-Meteo](https://open-meteo.com/en/terms)). Satu unduhan 40 wilayah dihitung sebagai 56 panggilan, dan satu unduhan data angin 192 panggilan. Batas ini dapat terlampaui bila banyak responden memakai WiFi yang sama, sehingga uji terbatas sebaiknya memakai versi web.
+Open-Meteo membatasi pemakaian gratis untuk tiap alamat internet, yaitu 600 panggilan per menit, 5.000 per jam, dan 10.000 per hari ([ketentuan Open-Meteo](https://open-meteo.com/en/terms)). Satu unduhan cuaca 40 wilayah dihitung sebagai 56 panggilan, prakiraan ECMWF-nya 40 panggilan, dan data angin 192 panggilan. Batas ini dapat terlampaui bila banyak responden memakai WiFi yang sama, sehingga uji terbatas sebaiknya memakai versi web.
 
 Pengamanan versi Android dirancang sebagai berikut.
 
@@ -228,19 +228,23 @@ BMKG menggambarkan daerah peringatan sebagai poligon kecamatan. Suatu kabupaten/
 
 ### 5.4 Perhitungan
 
-**Peluang hujan.** Model menghasilkan curah hujan per jam. Nilainya dijumlahkan per 6 jam, lalu diubah menjadi peluang hujan ≥1 mm dengan regresi isotonik (Zadrozny & Elkan, 2002), satu kurva untuk tiap rentang. Kurva dihitung dari data tahun 2024. Hasilnya dibulatkan ke kelipatan 5 dan dibatasi antara 5% dan 95%.
+**Prediksi yang ditampilkan.** Angka di aplikasi adalah rata-rata prediksi model GRU dan prakiraan ECMWF untuk jam yang sama, dengan bobot sama besar. Pada uji lanjutan 2025–2026, rata-rata ini lebih akurat daripada GRU sendiri (MAE 12,8% dan RMSE 10,5% lebih rendah) maupun prakiraan ECMWF sendiri (4,3% dan 11,3%). Rinciannya ada di `reports/uji_lanjutan.md`. Bila prakiraan ECMWF tidak lengkap, prediksi baru tidak dibuat dan data terakhir tetap tampil.
 
-*Tabel 5.1 Peluang yang disebut dan kejadian sebenarnya pada uji silang antarbulan, tahun 2024*
+**Peluang hujan.** Curah hujan per jam dijumlahkan per 6 jam, lalu diubah menjadi peluang dengan regresi logistik terhadap logaritma jumlah hujan, satu kurva untuk tiap rentang. Kejadian yang diramalkan adalah adanya laporan hujan di satu tempat dalam 6 jam itu, berapa pun jumlahnya. Kurva disusun dari laporan Bandara Ahmad Yani, Semarang, pada 14 Maret–31 Desember 2024. Bentuk ini dipilih karena nilai Brier-nya paling rendah pada uji silang antarbulan (0,1390), dibandingkan dengan satu kurva logistik bersama (0,1394), regresi isotonik (Zadrozny & Elkan, 2002; 0,1403), dan peluang tetap (0,1538). Hasilnya dibulatkan ke kelipatan 5 dan dibatasi antara 5% dan 95%.
 
-| Kelompok peluang | Setahun: disebut | terjadi | November–April: disebut | terjadi | Mei–Oktober: disebut | terjadi |
-|---|---|---|---|---|---|---|
-| 0–20% | 7% | 7% | 10% | 14% | 6% | 5% |
-| 20–40% | 29% | 29% | 30% | 31% | 28% | 27% |
-| 40–60% | 49% | 50% | 50% | 51% | 49% | 44% |
-| 60–80% | 69% | 70% | 70% | 71% | 68% | 60% |
-| 80–100% | 88% | 89% | 89% | 89% | 88% | 80% |
+*Tabel 5.1 Peluang yang disebut dan hujan yang dilaporkan bandara, Januari 2025–Desember 2026*
 
-Pada Mei–Oktober, peluang di atas 60% cenderung terlalu tinggi sekitar 7–8 poin. Batasan ini dicantumkan di halaman Tentang, dan keandalan peluang dipantau di halaman Akurasi (F6.4). Bila model diganti lewat pelatihan ulang, kurva dihitung ulang dengan `scripts/fit_rain_chance.py`.
+| Kelompok peluang | Disebut | Dilaporkan, kedua bandara | Semarang | YIA | Banyak rentang |
+|---|---|---|---|---|---|
+| <15% | 9% | 10% | 13% | 5% | 4.279 |
+| 15–30% | 21% | 31% | 35% | 24% | 2.899 |
+| 30–45% | 36% | 41% | 42% | 40% | 1.005 |
+| 45–60% | 52% | 48% | 54% | 40% | 406 |
+| ≥60% | 69% | 62% | 65% | 58% | 320 |
+
+Data tahun 2025–2026 tidak dipakai saat menyusun kurva. Selisih terbesar 10 poin, yaitu pada kelompok 15–30% yang disebut terlalu rendah. Kurva sebelumnya, yang dikalibrasi terhadap data ECMWF, lebih meleset: nilai Brier turun dari 0,1854 menjadi 0,1783 di Semarang dan dari 0,1573 menjadi 0,1352 di YIA.
+
+Ada tiga batasan. Kurva hanya disusun dari satu bandara, data Januari sampai awal Maret 2024 tidak tersedia, dan kedua bandara berada di dataran rendah sehingga hasilnya belum tentu berlaku di pegunungan. Batasan terakhir dicantumkan di halaman Tentang, dan keandalan peluang ditampilkan di halaman Akurasi (F6.4). Bila model diganti lewat pelatihan ulang, kurva dihitung ulang dengan `scripts/fit_rain_chance_station.py`.
 
 **Suhu terasa.** Dihitung dari suhu dan kelembapan dengan rumus indeks panas National Weather Service (Rothfusz, 1990), yang diturunkan dari model Steadman (1979).
 
@@ -505,7 +509,7 @@ Pemeriksaan ini dilakukan pada 25 dan 26 Desember 2026 di laptop, dengan browser
 | M2 | Lighthouse dengan simulasi ponsel 4G, median 3 kali | Skor kinerja 99 dan skor aksesibilitas 100 |
 | M3 | Unduhan pertama versi web | 117 KB terkompresi, 25 KB di antaranya logo |
 | M3 | Isi data versi web untuk 300 kali buka dalam sebulan, dihitung dari ukuran berkas | 0,5 MB bila hanya beranda; 2,1 MB bila peta selalu ikut dibuka. Kepala permintaan dan pembukaan sambungan belum terhitung. |
-| M3 | Unduhan versi Android untuk 10 kali buka sehari selama 30 hari, dihitung dari ukuran unduhan yang terukur dan jadwal pembaruan ECMWF | 4,5 MB, yaitu 2,1 MB daftar peringatan BMKG, 1,6 MB data cuaca, dan 0,8 MB prakiraan BMKG serta keterangan pembaruan. Isi peringatan menambah 2–11 KB untuk tiap peringatan baru. Pembukaan sambungan belum terhitung. |
+| M3 | Unduhan versi Android untuk 10 kali buka sehari selama 30 hari, dihitung dari ukuran unduhan yang terukur dan jadwal pembaruan ECMWF | 5,3 MB, yaitu 2,1 MB daftar peringatan BMKG, 1,6 MB data cuaca, 0,8 MB prakiraan ECMWF, dan 0,8 MB prakiraan BMKG serta keterangan pembaruan. Angka ini sedikit melebihi batas 5 MB; sebelum prakiraan ECMWF ditambahkan, hitungannya 4,5 MB. Isi peringatan menambah 2–11 KB untuk tiap peringatan baru. Pembukaan sambungan belum terhitung. |
 | M3 | Simpanan cuaca versi Android pada 6.000 kali buka tiruan, termasuk saat sinyal terputus | Isinya selalu sama dengan mengunduh semuanya |
 | Versi Android | Prediksi di ponsel dibandingkan dengan program Python untuk 40 wilayah | Selisih terbesar 0,01 |
 | M4 | Beranda yang diam selama 10 detik | Tidak ada permintaan jaringan, timer, atau penggambaran ulang |

@@ -575,6 +575,7 @@ figcaption{margin-top:10px;font-size:15px;color:var(--redup);max-width:75ch}
   <div class="dua">
     <article class="topik" id="j1"><h3><a class="kode" href="#j1">J1</a>Modelnya dihitung di HP</h3>
       <p>Versi Android membawa bobot GRU sendiri, jadi tidak butuh server.</p>
+      <p>Angka yang tampil adalah rata-rata tebakan GRU dan prakiraan ECMWF. Pada data 2025–2026, MAE rata-rata ini 12,8% lebih rendah daripada GRU sendiri dan 4,3% lebih rendah daripada ECMWF sendiri (G7).</p>
       <p>77.280 bobot hanya 309 KB. Rumus GRU, ciri S4, dan normalisasinya saya tulis ulang dalam JavaScript, lalu dicocokkan dengan program Python di 40 wilayah. Selisih terbesarnya 0,01.</p>
       <p>Cuaca 40 wilayah harus diunduh semuanya, karena S4 perlu cuaca tetangga.</p>
     </article>
@@ -584,7 +585,7 @@ figcaption{margin-top:10px;font-size:15px;color:var(--redup);max-width:75ch}
     </article>
     <article class="topik" id="j3"><h3><a class="kode" href="#j3">J3</a>Hemat kuota dan baterai</h3>
       <p>Prinsipnya: kalau tidak ada yang berubah, jangan mengerjakan apa pun.</p>
-      <ul><li>Hanya jam yang berubah yang diunduh. Untuk 10 kali buka sehari, hitungannya 4,5 MB sebulan.</li><li>Tidak ada kegiatan saat aplikasi diam atau ditutup.</li><li>GPS mati begitu wilayahnya pasti. Animasi angin berhenti sendiri setelah 20 detik.</li><li>Gambar pemandangan dihitung oleh kode, bukan diunduh.</li></ul>
+      <ul><li>Hanya jam yang berubah yang diunduh. Untuk 10 kali buka sehari, hitungannya 5,3 MB sebulan, sedikit di atas target 5 MB karena prakiraan ECMWF ikut diunduh.</li><li>Tidak ada kegiatan saat aplikasi diam atau ditutup.</li><li>GPS mati begitu wilayahnya pasti. Animasi angin berhenti sendiri setelah 20 detik.</li><li>Gambar pemandangan dihitung oleh kode, bukan diunduh.</li></ul>
     </article>
     <article class="topik" id="j4"><h3><a class="kode" href="#j4">J4</a>Peringatan hanya dari BMKG</h3>
       <p>Model tidak bisa diandalkan untuk cuaca berbahaya, jadi aplikasi tidak membuat peringatan sendiri.</p>
@@ -597,13 +598,14 @@ figcaption{margin-top:10px;font-size:15px;color:var(--redup);max-width:75ch}
 <section class="band papan"><div class="lebar"><div class="peraga" id="j5">
   <div>
     <h3><a class="kode" href="#j5">J5</a>Dari milimeter ke peluang hujan</h3>
-    <p>"Hujan 0,6 mm" sulit dipakai untuk memutuskan bawa payung. Jadi tebakan 6 jam dijumlahkan, lalu dicari pada data 2024: dari semua kejadian dengan jumlah seperti itu, berapa persen yang benar-benar hujan?</p>
-    <div class="geser"><label for="mm">Tebakan model selama 6 jam <output id="mm-teks"></output></label><input type="range" id="mm" min="0" max="60" value="12"></div>
+    <p>"Hujan 0,6 mm" sulit dipakai untuk memutuskan bawa payung. Jadi tebakan 6 jam dijumlahkan, lalu dicocokkan dengan laporan bandara Semarang tahun 2024: kalau tebakannya sebanyak itu, seberapa sering hujan benar-benar dilaporkan?</p>
+    <div class="geser"><label for="mm">Tebakan aplikasi selama 6 jam <output id="mm-teks"></output></label><input type="range" id="mm" min="0" max="60" value="12"></div>
     <div class="angka" style="grid-template-columns:1fr"><div><b id="peluang-angka"></b><span>peluang hujan yang tampil di aplikasi, untuk 6 jam pertama</span></div></div>
   </div>
   <div><svg class="grafik" id="g-peluang" role="img" aria-label="Kurva dari jumlah hujan tebakan ke peluang hujan"></svg>
-    <p class="kecil">Kurvanya dibuat dengan regresi isotonik, yaitu garis yang paling cocok dengan data dan tidak boleh turun. Saat diuji silang antarbulan, peluang yang disebut 88% ternyata terjadi 89%. Pada Mei–Oktober, peluang di atas 60% cenderung terlalu tinggi 7–8 poin.</p>
-    <p class="kecil">Semua itu menurut data ECMWF. Menurut laporan bandara, angka di atas 50% terlalu tinggi: saat disebut 71%, hujan dilaporkan pada 48% kasus di Semarang dan 41% di YIA. Bandara memang hanya satu titik, tetapi selisih sebesar itu perlu disebut.</p></div>
+    <p class="kecil">Kurvanya dibuat dengan regresi logistik, yaitu garis berbentuk S yang mengubah angka menjadi peluang. Regresi isotonik juga dicoba, tetapi sedikit kalah pada uji silang antarbulan.</p>
+    <p class="kecil">Kurva lama dicocokkan dengan data ECMWF dan terlalu yakin: saat disebut 71%, hujan dilaporkan pada 48% kasus di Semarang dan 41% di YIA. Dengan kurva baru, saat disebut 69% terjadinya 62%, dan saat disebut 21% terjadinya 31%. Ini diperiksa pada 2025–2026, data yang tidak dipakai untuk membuat kurvanya.</p>
+    <p class="kecil">Batasnya: kurva hanya dibuat dari satu bandara, dan dua bandara pemeriksanya sama-sama di dataran rendah.</p></div>
 </div></div></section>
 
 <section class="band" id="kesalahan"><div class="lebar">
@@ -623,7 +625,7 @@ figcaption{margin-top:10px;font-size:15px;color:var(--redup);max-width:75ch}
   <div class="kepala"><h2>Status per 28 Desember 2026</h2></div>
   <div class="tiga">
     <div id="l1"><h3><a class="kode" href="#l1">L1</a>Selesai</h3><ul><li>194 artikel dalam daftar pustaka</li><li>Seleksi metode dan 20 cara pelatihan ulang pada data sampel</li><li>Pelatihan penuh: 21 model, ditambah SARIMA di 4 wilayah</li><li>Ujian akhir pada 2025–2026 (G) dan 21 simulasi pelatihan ulang (H3)</li><li>Uji lanjutan: lawan prakiraan ECMWF, lawan alat ukur, dan pelatihan ulang XGBoost (G7, G8, H5)</li><li>Laporan hasil untuk bahan Bab 4: <code>reports/uji_penuh.md</code> dan <code>reports/uji_lanjutan.md</code></li><li>Pemeriksaan bandara dan data saat berjalan</li><li>Aplikasi web dan Android, termasuk uji awalnya</li></ul></div>
-    <div id="l2"><h3><a class="kode" href="#l2">L2</a>Berikutnya</h3><ul><li>Mengganti model di aplikasi. Yang sekarang dilatih dengan data 2017–2023, jadi belum mengenal aturan suhu baru (K7) dan IFS yang diperbarui (K8)</li><li>Memutuskan apakah aplikasi tetap memakai GRU atau pindah ke XGBoost lewat server (M5)</li><li>Memutuskan apakah aplikasi memakai rata-rata WhoCry dan prakiraan ECMWF (G7)</li><li>Menulis Bab 4 dari bagian G dan H</li></ul></div>
+    <div id="l2"><h3><a class="kode" href="#l2">L2</a>Berikutnya</h3><ul><li>Mengganti model di aplikasi. Yang sekarang dilatih dengan data 2017–2023, jadi belum mengenal aturan suhu baru (K7) dan IFS yang diperbarui (K8)</li><li>Memutuskan apakah aplikasi tetap memakai GRU atau pindah ke XGBoost lewat server (M5)</li><li>Menulis Bab 4 dari bagian G dan H</li></ul></div>
     <div id="l3"><h3><a class="kode" href="#l3">L3</a>Menunggu kamu</h3><ul><li>Fork repositori di GitHub, supaya perbaikan BMKG bisa dikirim</li><li>Jawaban pembimbing: apakah uji terbatas cukup, dan apakah perlu surat ke BMKG</li><li>Gambar logo dari Gemini, kalau jadi diganti</li></ul></div>
   </div>
 </div></section>
@@ -635,7 +637,7 @@ figcaption{margin-top:10px;font-size:15px;color:var(--redup);max-width:75ch}
     <details id="m2"><summary>M2. Mengapa data tidak diacak sebelum dibagi?</summary><p>Jam yang berurutan hampir sama. Kalau diacak, soal ujian mirip dengan contoh latihan dan nilainya terlalu bagus. Pembagian menurut waktu meniru pemakaian sebenarnya: belajar dari masa lalu, menebak masa depan (B2, B5).</p></details>
     <details id="m3"><summary>M3. Mengapa masukannya 24 jam?</summary><p>Satu hari memuat satu putaran siang dan malam, dan korelasi suhu dengan 24 jam sebelumnya 0,92. Panjang lain seperti 48 atau 72 jam belum pernah diuji. Akui sebagai batasan, atau minta saya mengujinya.</p></details>
     <details id="m4"><summary>M4. Mengapa satu model untuk 40 wilayah?</summary><p>Contohnya jadi 40 kali lebih banyak, dan pola yang sama cukup dipelajari sekali. Perbedaan antarwilayah masuk lewat ciri letak: ketinggian, jarak ke pantai, lintang, dan bujur. Model terpisah per wilayah belum diuji.</p></details>
-    <details id="m5"><summary>M5. XGBoost lebih akurat. Mengapa aplikasinya memakai GRU?</summary><p>XGBoost 4,9% lebih akurat (G1), tetapi terdiri dari 96 model dengan ukuran 140 MB. GRU hanya 0,3 MB, sehingga bisa dihitung di HP tanpa server. Jadi ini pilihan antara ketepatan dan kepraktisan. Dengan data seperti saat berjalan, selisihnya tinggal 3,1%, dan setelah dirata-rata dengan prakiraan ECMWF tinggal 1% (G7). Kalau nanti ada server, XGBoost bisa dipakai dan HP tinggal mengunduh hasilnya.</p></details>
+    <details id="m5"><summary>M5. XGBoost lebih akurat. Mengapa aplikasinya memakai GRU?</summary><p>XGBoost 4,9% lebih akurat (G1), tetapi terdiri dari 96 model dengan ukuran 140 MB. GRU hanya 0,3 MB, sehingga bisa dihitung di HP tanpa server. Jadi ini pilihan antara ketepatan dan kepraktisan. Dengan data seperti saat berjalan, selisihnya tinggal 3,1%. Aplikasi merata-ratakan GRU dengan prakiraan ECMWF, dan dengan cara itu selisihnya tinggal 1% (G7). Kalau nanti ada server, XGBoost bisa dipakai dan HP tinggal mengunduh hasilnya.</p></details>
     <details id="m6"><summary>M6. Bagaimana kamu tahu selisihnya bukan kebetulan?</summary><p>Galat kedua model dibandingkan hari demi hari dengan uji Diebold–Mariano. Karena pengujiannya banyak, hasilnya dikoreksi dengan Benjamini–Hochberg. Contoh yang tidak lolos: LSTM dan regresi linier, selisihnya 0,3% dengan p = 0,16 (F4). Selisihnya juga dibandingkan dengan beda antarseed (E2).</p></details>
     <details id="m7"><summary>M7. Mengapa hujan paling sulit ditebak?</summary><p>Hujan jarang, sebentar, dan sempit wilayahnya. Korelasi hujan dengan satu jam sebelumnya hanya 0,47, sedangkan suhu 0,94. Latihan dengan MSE juga membuat model memilih angka tengah (F3).</p></details>
     <details id="m8"><summary>M8. Apakah modelnya hanya bagus di musim tertentu?</summary><p>Tidak. Semua model yang dilatih mengalahkan pembanding naif di keempat musim. Keunggulan XGBoost paling kecil di musim hujan (15,6%) dan paling besar di kemarau (19,5%). Perkecualiannya awan di musim hujan: langit hampir selalu tertutup, sehingga XGBoost hanya setara dengan pembanding naif dan model lain kalah.</p></details>
@@ -710,7 +712,7 @@ figcaption{margin-top:10px;font-size:15px;color:var(--redup);max-width:75ch}
     <p>Dari folder proyek, di PowerShell:</p>
     <pre>$env:PYTHONPATH = "src"
 python -m pytest -q</pre>
-    <p>Ada 121 tes. Isinya antara lain memastikan ciri S4 benar, contoh yang menyeberang dibuang, dan hitungan di HP sama dengan Python.</p></div>
+    <p>Ada 122 tes Python dan 23 tes JavaScript. Isinya antara lain memastikan ciri S4 benar, contoh yang menyeberang dibuang, dan hitungan di HP sama dengan Python.</p></div>
 </div></section>
 </main>
 

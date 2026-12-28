@@ -14,6 +14,7 @@ from urllib3.util.retry import Retry
 
 ARCHIVE_URL = "https://archive-api.open-meteo.com/v1/archive"
 FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
+SINGLE_RUNS_URL = "https://single-runs-api.open-meteo.com/v1/forecast"      # satu prakiraan menurut jam mulainya
 
 
 def make_session():

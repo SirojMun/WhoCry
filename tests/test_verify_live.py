@@ -58,9 +58,26 @@ def test_yesterday_uses_latest_complete_forecast(result):
     assert y["hujan_nyata"] == [True] * 4                                                  # 6 x 0,5 mm = 3 mm
 
 
-def test_reliability_groups_by_stated_chance():
-    chance, event = np.array([[10, 10, 90, 90]]), np.array([[False, True, True, True]])
-    assert V.reliability(chance, event) == [dict(disebut=10, terjadi=50, n=2), dict(disebut=90, terjadi=100, n=2)]
+def test_scores_the_average_shown_in_the_app():
+    truth = make_truth()
+    issued = [NOW - pd.Timedelta(hours=h) for h in (30, 60)]
+    pred = make_pred(truth, issued, bias=1.0)
+    runs = V.newest_run(pred["issued_at"]).unique()
+    assert [str(r) for r in sorted(runs)] == ["2026-12-21 12:00:00", "2026-12-22 18:00:00"]      # terbit 00.00 dan 06.00; hitungan 7 jam sebelumnya ke atas
+    shown = V.as_shown(pred, {runs[0]: truth})                                               # prakiraan yang tepat: galatnya tinggal separuh
+    assert shown["issued_at"].nunique() == 1 and set(shown["model"]) == {"gru_S4+ecmwf"}
+    x = V.build(shown, truth, CALIB | {"uji_bandara": [dict(disebut=40, terjadi=41, n=9)]}, NOW)["akurasi.json"]
+    assert x["semua"]["7"]["t"] == [0.5, 1.0] and x["hujan"] == [dict(disebut=40, terjadi=41, n=9)]
+    with pytest.raises(ValueError):
+        V.blend(pred, truth[truth["adm2"] == "33.74"])                                      # prakiraan yang bolong tidak boleh diam-diam dipakai
+
+
+def test_run_budget_goes_to_the_last_week_first():
+    runs = list(pd.date_range(end=NOW - pd.Timedelta(hours=24), periods=100, freq="6h"))
+    got = V.choose_runs(runs, NOW, 40)
+    week = [r for r in runs if r >= NOW - pd.Timedelta(days=7)]
+    assert set(week) <= set(got) and 30 <= len(got) <= 40 and min(got) < NOW - pd.Timedelta(days=20)
+    assert V.choose_runs(runs, NOW, 5) == runs[:-6:-1] and V.choose_runs([], NOW, 5) == []
 
 
 def test_station_errors_compare_same_hours():

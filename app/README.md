@@ -1,6 +1,6 @@
 # Aplikasi WhoCry
 
-Cuaca 24 jam ke depan untuk 40 kabupaten/kota di Jawa Tengah dan DIY, dari model GRU hasil penelitian.
+Cuaca 24 jam ke depan untuk 40 kabupaten/kota di Jawa Tengah dan DIY, dari rata-rata model GRU hasil penelitian dan prakiraan ECMWF.
 Kebutuhan dan rancangannya ada di [docs/kebutuhan_aplikasi.md](../docs/kebutuhan_aplikasi.md).
 
 Kode yang sama menghasilkan dua versi:
@@ -72,7 +72,7 @@ src/suasana.js            jam dan cuaca menjadi warna, letak matahari, dan bentu
 src/letak.js              posisi GPS menjadi daerah, dihitung di perangkat
 src/data.js               menyimpan data dan pilihan pengguna, menentukan kapan bertanya lagi
 src/minta.js              sumber data versi web: server
-src/hitung/minta.js       sumber data versi Android: Open-Meteo dan BMKG
+src/hitung/minta.js       sumber data versi Android: Open-Meteo dan BMKG; merata-ratakan GRU dan ECMWF
 src/hitung/gudang.js      simpanan cuaca di HP; hanya mengunduh jam yang berubah
 src/hitung/model.js       model GRU dalam JavaScript
 src/hitung/olah.js        peluang hujan, ringkasan, dan waktu terbaik; sama dengan app_data.py

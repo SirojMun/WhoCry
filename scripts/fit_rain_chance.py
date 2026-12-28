@@ -6,7 +6,8 @@ jendela (0-6, 6-12, 12-18, 18-24 jam ke depan). Memakai tahun 2024 (validasi); d
 
     python scripts/fit_rain_chance.py --model-dir <data-live>/models/current [--data hourly.parquet]
 
-Keluaran: config/peluang_hujan.json, termasuk hasil uji silang antar-bulan.
+Keluaran: config/peluang_hujan_ecmwf.json, termasuk hasil uji silang antar-bulan. Aplikasi sejak 28 Desember 2026 memakai
+config/peluang_hujan.json dari scripts/fit_rain_chance_station.py, yang disesuaikan dengan laporan bandara.
 """
 
 import argparse
@@ -19,7 +20,7 @@ from sklearn.isotonic import IsotonicRegression
 
 from whocry import settings
 from whocry.features.build import sample_index
-from whocry.realtime.app_data import CALIBRATION, RAIN_EVENT_MM, window_totals
+from whocry.realtime.app_data import RAIN_EVENT_MM, window_totals
 from whocry.realtime.predict import load_artifact
 from whocry.realtime.retrain_live import build_data
 from whocry.train import predict
@@ -52,7 +53,7 @@ def main():
     ap.add_argument("--model-dir", type=Path, required=True)
     ap.add_argument("--year", type=int, default=2024)
     ap.add_argument("--stride", type=int, default=3, help="jarak antarwaktu terbit (jam)")
-    ap.add_argument("--out", type=Path, default=CALIBRATION)
+    ap.add_argument("--out", type=Path, default=settings.ROOT / "config" / "peluang_hujan_ecmwf.json")
     a = ap.parse_args()
 
     locations = pd.read_csv(settings.LOCATIONS_CSV, dtype={"adm2": str, "adm4_bmkg": str})

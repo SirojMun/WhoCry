@@ -21,13 +21,13 @@ from whocry.models.nets import build_model
 FETCH_VARS = [v for v in settings.HOURLY_VARS if v != "weather_code"]
 
 
-def fetch_latest(locations, past_days=2, session=None):
-    """Data per jam untuk semua lokasi dalam satu request, dipotong pada jam sekarang (UTC)."""
+def fetch_latest(locations, past_days=2, session=None, ahead=0):
+    """Data per jam untuk semua lokasi dalam satu request, dipotong `ahead` jam sesudah jam sekarang (UTC)."""
     session = session or make_session()
     payload = _get(session, FORECAST_URL, dict(
         latitude=",".join(map(str, locations["lat"])), longitude=",".join(map(str, locations["lon"])),
         hourly=",".join(FETCH_VARS), models=settings.OPENMETEO_MODEL,
-        past_days=past_days, forecast_days=1, timezone="GMT"))
+        past_days=past_days, forecast_days=1 + -(-ahead // 24), timezone="GMT"))
     payload = payload if isinstance(payload, list) else [payload]
     now = pd.Timestamp.now(tz="UTC").floor("h").tz_localize(None)
     frames = []
@@ -35,7 +35,7 @@ def fetch_latest(locations, past_days=2, session=None):
         h = pd.DataFrame(d["hourly"])
         h["time"] = pd.to_datetime(h["time"])
         h.insert(0, "adm2", adm2)
-        frames.append(h[h["time"] <= now])
+        frames.append(h[h["time"] <= now + pd.Timedelta(hours=ahead)])
     return pd.concat(frames, ignore_index=True), now
 
 

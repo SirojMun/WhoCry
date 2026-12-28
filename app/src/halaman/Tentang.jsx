@@ -29,15 +29,16 @@ export function Tentang({ wilayah, suasana, hemat, redup, ubah }) {
       <ol class="langkah">
         <li>Data cuaca terbaru 40 daerah diambil dari model cuaca ECMWF lewat <span class="utuh">Open-Meteo</span>.</li>
         <li>Model GRU, sejenis kecerdasan buatan, membaca 24 jam terakhir di daerahmu dan sekitarnya, lalu memperkirakan 24 jam berikutnya.{MANDIRI && " Hitungannya dikerjakan di HP ini, tanpa server."}</li>
-        <li>Perkiraan hujannya diubah menjadi peluang per 6 jam, disesuaikan dengan kejadian sepanjang tahun 2024.</li>
+        <li>Hasilnya dirata-rata dengan prakiraan ECMWF. Dalam pengujian 2025–2026, rata-rata ini lebih tepat daripada masing-masing.</li>
+        <li>Perkiraan hujannya diubah menjadi peluang per 6 jam, disesuaikan dengan hujan yang dilaporkan bandara Semarang pada 2024.</li>
       </ol>
     </Pita>
     <Pita urutan={3} suasana={suasana} judul="Yang perlu kamu tahu">
       <ul class="butir">
         <li>Angka "sekarang" berasal dari data model, bukan alat ukur di tempatmu. Termometer di rumah bisa menunjukkan angka lain.</li>
         <li>Tiap kabupaten diwakili satu titik di sekitar ibu kotanya. Di lereng gunung atau pantai, cuacanya bisa berbeda.</li>
-        <li>Peluang hujan 70% berarti: dari 10 kali peluang itu disebut, sekitar 7 kali memang turun hujan minimal 1 mm dalam 6 jam.</li>
-        <li>Pada Mei sampai Oktober, peluang di atas 60% cenderung terlalu tinggi 7–8 poin.</li>
+        <li>Peluang hujan 40% berarti: dari 10 kali peluang itu disebut, sekitar 4 kali memang turun hujan di satu tempat dalam 6 jam itu, sekecil apa pun.</li>
+        <li>Peluang itu baru dicocokkan di dua bandara di dataran rendah. Untuk pegunungan, belum tentu cocok.</li>
         <li>Hujan lebat jarang tertebak oleh model ini, jadi peringatannya diambil langsung dari BMKG.</li>
         <li>Bulan digambar sesuai fasenya hari itu, dan matahari mengikuti jam terbit dan terbenamnya.</li>
       </ul>

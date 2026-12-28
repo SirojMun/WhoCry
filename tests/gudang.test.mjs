@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { gudang, hitunganTerakhir } from "../app/src/hitung/gudang.js";
+import { gabung } from "../app/src/hitung/olah.js";
 
 const MULAI = 497000 - 497000 % 24, UBAHAN = ["suhu", "hujan"];
 /** Server tiruan: nilainya menunjukkan hitungan ECMWF asalnya, jadi satu jam yang basi langsung ketahuan. `t` waktu sekarang dalam jam. */
@@ -11,7 +12,8 @@ function dunia(benih) {
   const telat = run => ((run * 7919) % 97) / 97, terbit = run => run + 6.3 + telat(run) * 0.9, serentak = run => terbit(run) + telat(run + 1) / 6;   // jam terbit, dan jam semua servernya seragam
   const asal = (h, t, sejak) => { let r = Math.floor(Math.min(h, t) / 6) * 6; while (sejak(r) > t) r -= 6; return r; };
   w.nilai = (h, t = w.t, sejak = terbit) => asal(h, t, sejak) * 1000 + h % 1000;
-  w.buka = () => gudang({
+  w.buka = (jauh = 0) => gudang({
+    jauh,
     jam: () => Math.floor(w.t),
     baca: async () => JSON.parse(w.simpanan), tulis: async s => { w.simpanan = JSON.stringify(s); },
     pembaruan: async () => {
@@ -52,6 +54,22 @@ test("Isi simpanan selalu sama dengan mengunduh semuanya", async () => {
   }
 });
 
+test("Prakiraan 24 jam ke depan selalu dari hitungan ECMWF terbaru, dengan sedikit unduhan", async () => {
+  for (let benih = 1; benih <= 40; benih++) {
+    const w = dunia(benih); let ambil = w.buka(24);
+    for (let n = 0; n < 120; n++) {
+      w.t += w.acak() < 0.05 ? 24 + w.acak() * 90 : w.acak() * 5;
+      if (w.acak() < 0.4) ambil = w.buka(24);
+      w.putus = w.acak() < 0.08; w.tanpaKeterangan = w.acak() < 0.05;
+      const kini = Math.floor(w.t);
+      try { periksa(w, await ambil(kini + 1, kini + 24), kini + 1, kini + 24); } catch (e) { if (!w.putus || e.message !== "putus") throw e; }
+    }
+  }
+  const w = dunia(4);
+  for (let hari = 0; hari < 30; hari++) for (const jam of [5.6, 7, 8.5, 10, 12.2, 14, 16, 18, 20, 21.5]) { w.t = MULAI + 240 + hari * 24 + jam - 7; const kini = Math.floor(w.t); periksa(w, await w.buka(24)(kini + 1, kini + 24), kini + 1, kini + 24); }
+  assert.ok(w.unduhan / 30 <= 4.5, `${w.unduhan / 30} unduhan per hari`);
+});
+
 test("Sepuluh kali buka sehari cukup beberapa unduhan kecil", async () => {
   const w = dunia(3); let ambil = w.buka();
   for (let hari = 0; hari < 30; hari++) for (const jam of [5.6, 7, 8.5, 10, 12.2, 14, 16, 18, 20, 21.5]) { w.t = MULAI + 240 + hari * 24 + jam - 7; ambil = w.buka(); const kini = Math.floor(w.t); periksa(w, await ambil(kini - 23, kini), kini - 23, kini); }
@@ -69,4 +87,11 @@ test("Permintaan bersamaan tidak mengunduh dua kali, dan data berlubang tidak di
   w.berlubang = false; w.unduhan = 0;
   await Promise.all([ambil(kini - 23, kini), ambil(kini - 23, kini), ambil(kini - 23, kini)]);
   assert.equal(w.unduhan, 1);
+});
+
+test("rata-rata dengan prakiraan ECMWF, dan menolak yang berlubang", () => {
+  const depan = { temperature_2m: [30, 28], relative_humidity_2m: [70, 80], cloud_cover: [0, 100], precipitation: [0, 4] }, y = [[28, 80, 50, 1], [26, 90, 50, 2]];
+  assert.deepEqual(gabung(y, depan), [[29, 75, 25, 0.5], [27, 85, 75, 3]]);
+  assert.throws(() => gabung(y, { ...depan, precipitation: [0, null] }), /berlubang/);
+  assert.throws(() => gabung(y, { ...depan, cloud_cover: [0] }), /berlubang/);
 });

@@ -38,7 +38,7 @@ public class MainActivity extends Activity {
     /** Alamat yang disediakan Google untuk berkas di dalam aplikasi. Dianggap HTTPS, sehingga GPS dan penyimpanan data bekerja. */
     private static final String HOST = "appassets.androidplatform.net";
     /** Satu-satunya alamat luar yang boleh dihubungi halaman ini. */
-    private static final List<String> SOURCES = Arrays.asList("api.open-meteo.com", "www.bmkg.go.id");
+    private static final List<String> SOURCES = Arrays.asList("api.open-meteo.com", "single-runs-api.open-meteo.com", "www.bmkg.go.id");
 
     private WebView web;
     private float top, bottom;                       // tinggi bilah status dan bilah navigasi, dalam piksel CSS

@@ -159,6 +159,9 @@ Ukurannya AUC: peluang model memberi angka hujan lebih besar pada jam yang benar
 Sebagian selisihnya wajar: bandara hanya satu titik, sedangkan peluang itu untuk kotak 9 km, dan laporan tiap 30 menit bisa melewatkan hujan singkat. Tetapi arahnya jelas. Angka di
 atas 50% sebaiknya tidak dibaca sebagai peluang hujan di satu tempat.
 
+Karena temuan ini, pada 28 Desember 2026 aplikasi diganti: angkanya memakai rata-rata GRU dan prakiraan ECMWF, dan peluang hujannya dikalibrasi ulang terhadap laporan bandara
+Semarang tahun 2024. Tabel di atas menilai kurva yang lama. Hasil kurva yang baru ada di `docs/kebutuhan_aplikasi.md` bagian 5.4.
+
 ## 3. Pelatihan ulang XGBoost
 
 XGBoost dilatih dari awal pada delapan tanggal, masing-masing dengan semua data sejak 2017 sampai sehari sebelumnya. Yang dinilai 7 jam ke depan (1, 3, 6, 9, 12, 18, 24) pada

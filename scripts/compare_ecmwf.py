@@ -21,13 +21,12 @@ import torch
 from full_experiment import config, load, stay_awake
 from screen_models import xgb_inputs
 from whocry import settings
-from whocry.data.openmeteo import _get, make_session
+from whocry.data.openmeteo import SINGLE_RUNS_URL, _get, make_session
 from whocry.data.stations import request_iem
 from whocry.features.build import DYNAMIC_NAMES, TARGET_NAMES, WIND_IDX, inverse_targets, to_array
 from whocry.realtime.predict import FETCH_VARS
 from whocry.train import make_model
 
-SINGLE_RUNS_URL = "https://single-runs-api.open-meteo.com/v1/forecast"
 META_URL = "https://api.open-meteo.com/data/ecmwf_ifs/static/meta.json"
 RUNS = pd.date_range("2025-01-02", "2026-12-18", freq="66h")      # 66 jam: jam mulai 00, 18, 12, 06 UTC bergantian
 DAY_LIMIT, PAUSE_S = 8500, 45                                     # di bawah batas gratis 10.000 per hari dan 5.000 per jam

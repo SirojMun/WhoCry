@@ -641,7 +641,7 @@ Selisih AUC dan selang 95%:
 
 ### Tambahan, tidak ada di rancangan: peluang hujan 6 jam di aplikasi
 
-GRU dengan masukan final dan kurva `config/peluang_hujan.json`, seluruh masa uji. Hujan di bandara = ada laporan hujan dalam 6 jam itu, berapa pun jumlahnya.
+GRU dengan masukan final dan kurva `config/peluang_hujan_ecmwf.json`, yang dipakai aplikasi sampai 28 Desember 2026, seluruh masa uji. Hujan di bandara = ada laporan hujan dalam 6 jam itu, berapa pun jumlahnya.
 
 | bandara          | peluang   |   disebut (%) |   arsip ECMWF ≥ 1 mm (%) |   hujan di bandara (%) |     n |
 |:-----------------|:----------|--------------:|-------------------------:|-----------------------:|------:|
