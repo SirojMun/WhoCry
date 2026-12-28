@@ -1,0 +1,19 @@
+stasiun,variabel,sumber,n,terbit,bias,mae,mae 1–6 jam,mae 7–12 jam,mae 13–24 jam
+Semarang (Ahmad Yani),temperature_2m,WhoCry,1821,230,-0.771,1.31,1.17,1.404,1.334
+Semarang (Ahmad Yani),temperature_2m,BMKG,1821,230,-1.164,1.624,1.479,1.623,1.698
+Semarang (Ahmad Yani),temperature_2m,Nilai stasiun 24 jam sebelumnya,1821,230,-0.016,1.048,1.024,1.084,1.043
+Semarang (Ahmad Yani),temperature_2m,IFS (target latih WhoCry),1821,230,0.004,0.907,0.884,0.969,0.887
+Semarang (Ahmad Yani),temperature_2m,WhoCry + koreksi bias,1821,230,-0.027,1.052,0.957,1.127,1.063
+Semarang (Ahmad Yani),relative_humidity_2m,WhoCry,1821,230,-2.011,7.123,6.822,7.592,7.04
+Semarang (Ahmad Yani),relative_humidity_2m,BMKG,1821,230,0.397,7.308,7.037,7.704,7.246
+Semarang (Ahmad Yani),relative_humidity_2m,Nilai stasiun 24 jam sebelumnya,1821,230,-0.177,7.354,7.675,7.2,7.27
+Semarang (Ahmad Yani),relative_humidity_2m,IFS (target latih WhoCry),1821,230,-4.344,7.557,7.403,7.8,7.513
+Semarang (Ahmad Yani),relative_humidity_2m,WhoCry + koreksi bias,1821,230,-2.029,6.85,6.424,7.132,6.924
+Yogyakarta (YIA),temperature_2m,WhoCry,1826,230,-0.626,0.984,1.006,0.95,0.99
+Yogyakarta (YIA),temperature_2m,BMKG,1826,230,-1.044,1.582,1.51,1.57,1.624
+Yogyakarta (YIA),temperature_2m,Nilai stasiun 24 jam sebelumnya,1826,230,-0.036,0.717,0.73,0.72,0.71
+Yogyakarta (YIA),temperature_2m,IFS (target latih WhoCry),1826,230,-0.574,0.939,0.962,0.931,0.932
+Yogyakarta (YIA),relative_humidity_2m,WhoCry,1826,230,2.3,4.589,4.8,4.281,4.637
+Yogyakarta (YIA),relative_humidity_2m,BMKG,1826,230,3.989,6.378,6.28,6.33,6.451
+Yogyakarta (YIA),relative_humidity_2m,Nilai stasiun 24 jam sebelumnya,1826,230,-0.181,3.566,3.498,3.628,3.569
+Yogyakarta (YIA),relative_humidity_2m,IFS (target latih WhoCry),1826,230,2.666,5.118,5.073,5.119,5.14

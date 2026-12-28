@@ -1,0 +1,11 @@
+<!-- Logo WhoCry. Yang terlihat sebagai ikon hanya kotak 512 x 512 di tengah; sisanya cadangan, karena Android memotong tepinya. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="1536" viewBox="-128 -128 768 768">
+  <path fill="#1657a6" d="M-128-128h768v768h-768z"/>
+  <circle cx="338" cy="168" r="330" fill="#2570c0"/><circle cx="338" cy="168" r="246" fill="#4796d9"/><circle cx="338" cy="168" r="172" fill="#7dc0ec"/><circle cx="338" cy="168" r="108" fill="#bfe6f6"/><circle cx="338" cy="168" r="60" fill="#fff7d6"/>
+  <path fill="#2f7596" d="M-128 394l38-2C62 372 134 272 172 162l13-7 12 9 15-8 12 8C262 276 330 374 602 392l38 2v246h-768Z"/>
+  <path fill="#6fb2cc" d="M224 164C262 276 330 374 602 392l-150 6-74-46-20 8-54-70-18 10-38-80-12 8-20-58Z"/>
+  <path fill="#a2d989" d="M-128 396l38-12c110-34 226-30 330-2s214 26 362-12l38-10v280h-768Z"/>
+  <path fill="#4fae76" d="M-128 423l38 1c120 2 206-34 322-18s208 36 370-2l38-9v245h-768Z"/>
+  <path fill="#1a7061" d="M-128 443l38 9c110 26 226-10 336-6s226 38 356 0l38-10v204h-768Z"/>
+  <path fill="#0b4550" d="M-128 503l38-9c110-26 226 2 336-6s226-24 356 4l38 6v142h-768Z"/>
+</svg>

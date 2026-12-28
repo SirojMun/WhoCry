@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nama">WhoCry</string>
+    <!-- sama dengan warna pembuka di app/index.html -->
+    <color name="pembuka">#0D4794</color>
+    <style name="Aplikasi" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/pembuka</item>
+    </style>
+</resources>

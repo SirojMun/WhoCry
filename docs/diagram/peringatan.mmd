@@ -1,0 +1,19 @@
+sequenceDiagram
+  participant T as Jadwal (tiap 10 menit)
+  participant W as Worker bot
+  participant B as BMKG
+  participant K as Data pelanggan
+  participant G as Telegram
+  actor U as Pengguna
+  T->>W: Mulai pemeriksaan
+  W->>B: Ambil daftar peringatan dini
+  B-->>W: Daftar dan isi peringatan
+  W->>W: Pilih Jawa Tengah dan DIY yang masih berlaku
+  W->>W: Cocokkan area peringatan dengan kabupaten/kota
+  W->>K: Cari pelanggan wilayah itu yang belum dikirimi
+  K-->>W: Daftar id chat
+  loop Tiap pelanggan
+    W->>G: Kirim teks resmi, sumber, dan masa berlaku
+    G-->>U: Pesan peringatan
+    W->>K: Catat nomor peringatan yang sudah dikirim
+  end

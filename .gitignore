@@ -44,3 +44,9 @@ venv/
 .idea/
 .DS_Store
 Thumbs.db
+
+# ===== Aplikasi web =====
+node_modules/
+/app/dist/
+/app/dist-hp/
+/app/src/hitung/model/

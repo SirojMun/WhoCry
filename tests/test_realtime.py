@@ -46,18 +46,18 @@ def test_process_without_credentials_does_not_mark_sent(tmp_path, monkeypatch):
     assert json.loads(state.read_text()) == {}   # tidak terkirim -> dicoba lagi nanti
 
 
-@pytest.mark.parametrize("variant", ["S2", "S4"])
-def test_forecast_with_trained_artifact(tmp_path, variant):
+@pytest.mark.parametrize("variant,extra", [("S2", {}), ("S4", {}), ("S4", {"residual": True})])
+def test_forecast_with_trained_artifact(tmp_path, variant, extra):
     loc = make_locations(4)
     hourly = make_hourly(loc)
     data, index, meta = prepare(hourly, loc, variant, **KW)
-    cfg = TrainConfig(model="gru", hidden=8, max_epochs=1, batch_size=64)
+    cfg = TrainConfig(model="gru", hidden=8, max_epochs=1, batch_size=64, **extra)
     model, _ = fit(cfg, data, index, log=lambda *_: None)
     torch.save(model.state_dict(), tmp_path / "model.pt")
     np.savez(tmp_path / "scaler.npz", x_mean=meta["x_scaler"].mean, x_std=meta["x_scaler"].std,
              s_mean=meta["s_scaler"].mean, s_std=meta["s_scaler"].std)
     (tmp_path / "config.json").write_text(json.dumps(dict(
-        model="gru", variant=variant, n_features=data.n_features, hidden=8, layers=1, dropout=0.1)))
+        model="gru", variant=variant, n_features=data.n_features, hidden=8, layers=1, dropout=0.1, **extra)))
 
     artifact = load_artifact(tmp_path, loc)
     recent = hourly[hourly["time"] >= hourly["time"].max() - pd.Timedelta(hours=47)]

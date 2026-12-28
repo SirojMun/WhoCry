@@ -1,0 +1,73 @@
+variabel,sumber,MAE tanpa koreksi,MAE,1 jam,2–6 jam,7–12 jam,13–24 jam,MAE terhadap arsip ECMWF,n,bandara,bagian
+Suhu,XGBoost,1.17548,0.99302,0.85607,0.91319,0.99307,1.03766,0.72814,388271,Semarang,seluruh masa uji
+Suhu,GRU,1.24026,1.04347,0.88446,0.96958,1.06705,1.07571,0.80641,388271,Semarang,seluruh masa uji
+Suhu,TCN,1.22598,1.02911,0.88539,0.95868,1.04034,1.06481,0.78248,388271,Semarang,seluruh masa uji
+Suhu,LSTM,1.26429,1.05452,0.8949,0.98248,1.07633,1.08693,0.81896,388271,Semarang,seluruh masa uji
+Suhu,Regresi linier,1.17172,1.01969,0.87419,0.95143,1.03008,1.05505,0.76766,388271,Semarang,seluruh masa uji
+Suhu,Nilai 24 jam lalu,1.26588,1.14152,1.14143,1.14135,1.14144,1.14164,0.89469,388271,Semarang,seluruh masa uji
+Suhu,Klimatologi,1.46252,1.29664,1.29663,1.29664,1.29659,1.29666,1.13473,388271,Semarang,seluruh masa uji
+Suhu,Alat ukur 24 jam sebelumnya,1.09941,1.09941,1.09998,1.09988,1.09938,1.09918,,388271,Semarang,seluruh masa uji
+Suhu,Arsip ECMWF,0.9908,0.87076,0.87063,0.87072,0.87067,0.87084,,388271,Semarang,seluruh masa uji
+Kelembapan,XGBoost,6.76807,6.21708,5.80593,5.93633,6.21364,6.37002,4.75857,385679,Semarang,seluruh masa uji
+Kelembapan,GRU,6.8469,6.25494,5.8439,5.98416,6.2529,6.40302,4.8562,385679,Semarang,seluruh masa uji
+Kelembapan,TCN,6.84634,6.30935,5.81011,6.00646,6.29043,6.4866,4.89119,385679,Semarang,seluruh masa uji
+Kelembapan,LSTM,6.79022,6.35164,5.82965,6.05694,6.35323,6.51711,4.96012,385679,Semarang,seluruh masa uji
+Kelembapan,Regresi linier,7.0327,6.3947,5.89313,6.15989,6.4314,6.51596,4.94783,385679,Semarang,seluruh masa uji
+Kelembapan,Nilai 24 jam lalu,8.38253,7.52433,7.52496,7.52409,7.52378,7.52465,6.12497,385679,Semarang,seluruh masa uji
+Kelembapan,Klimatologi,7.24166,7.66461,7.66771,7.6663,7.66429,7.66381,7.2955,385679,Semarang,seluruh masa uji
+Kelembapan,Alat ukur 24 jam sebelumnya,7.22845,7.22845,7.23106,7.23071,7.22803,7.22751,,385679,Semarang,seluruh masa uji
+Kelembapan,Arsip ECMWF,6.72257,5.98883,5.98728,5.98818,5.98828,5.98951,,385679,Semarang,seluruh masa uji
+Suhu,ECMWF,1.22082,1.02875,0.98679,0.99628,1.01669,1.05186,0.68966,35361,Semarang,waktu terbit Uji 1
+Suhu,XGBoost live,1.20581,1.02551,0.96791,0.96572,0.99493,1.07056,0.77475,35361,Semarang,waktu terbit Uji 1
+Suhu,Gabungan,1.1668,0.9724,0.96675,0.94303,0.9438,0.9994,0.66414,35361,Semarang,waktu terbit Uji 1
+Suhu,GRU live,1.27845,1.07809,0.97934,1.03761,1.0816,1.10154,0.85032,35361,Semarang,waktu terbit Uji 1
+Suhu,Gabungan GRU,1.19728,0.98848,0.96455,0.96309,0.97466,1.00798,0.69907,35361,Semarang,waktu terbit Uji 1
+Suhu,XGBoost final,1.17356,1.00278,0.88202,0.9202,0.98897,1.0543,0.73998,35361,Semarang,waktu terbit Uji 1
+Suhu,Klimatologi,1.46365,1.30556,1.32788,1.3581,1.28122,1.29387,1.1389,35361,Semarang,waktu terbit Uji 1
+Suhu,Alat ukur 24 jam sebelumnya,1.09643,1.09643,1.16038,1.14351,1.05822,1.09044,,35361,Semarang,waktu terbit Uji 1
+Suhu,Arsip ECMWF,0.98387,0.8741,0.87313,0.86878,0.85589,0.88548,,35361,Semarang,waktu terbit Uji 1
+Kelembapan,ECMWF,6.91945,6.61789,6.41167,6.50423,6.62302,6.6802,4.22803,35162,Semarang,waktu terbit Uji 1
+Kelembapan,XGBoost live,6.71862,6.2729,6.11645,6.09768,6.09335,6.44881,4.91155,35162,Semarang,waktu terbit Uji 1
+Kelembapan,Gabungan,6.46549,6.049,6.19352,6.02017,5.95827,6.09415,4.08854,35162,Semarang,waktu terbit Uji 1
+Kelembapan,GRU live,6.87405,6.34547,6.11747,6.21098,6.21666,6.48503,4.9864,35162,Semarang,waktu terbit Uji 1
+Kelembapan,Gabungan GRU,6.53244,6.07683,6.15941,6.06398,6.02565,6.10077,4.11345,35162,Semarang,waktu terbit Uji 1
+Kelembapan,XGBoost final,6.64985,6.2298,5.80625,6.02678,6.12073,6.40461,4.77425,35162,Semarang,waktu terbit Uji 1
+Kelembapan,Klimatologi,7.20873,7.82201,7.81139,7.94747,7.69923,7.83154,7.20714,35162,Semarang,waktu terbit Uji 1
+Kelembapan,Alat ukur 24 jam sebelumnya,7.22542,7.22542,7.59069,7.42133,7.03111,7.2096,,35162,Semarang,waktu terbit Uji 1
+Kelembapan,Arsip ECMWF,6.57567,5.98226,5.86489,5.97597,6.01601,5.97792,,35162,Semarang,waktu terbit Uji 1
+Suhu,XGBoost,1.05806,0.79075,0.75919,0.76214,0.79265,0.80433,0.54892,232575,Yogyakarta (YIA),seluruh masa uji
+Suhu,GRU,1.05653,0.82091,0.78532,0.79675,0.81998,0.83438,0.60177,232575,Yogyakarta (YIA),seluruh masa uji
+Suhu,TCN,1.04734,0.81549,0.78497,0.78972,0.81764,0.82768,0.59486,232575,Yogyakarta (YIA),seluruh masa uji
+Suhu,LSTM,1.06823,0.8344,0.79188,0.81538,0.84033,0.84289,0.61645,232575,Yogyakarta (YIA),seluruh masa uji
+Suhu,Regresi linier,1.07718,0.83687,0.7899,0.80635,0.83505,0.85438,0.608,232575,Yogyakarta (YIA),seluruh masa uji
+Suhu,Nilai 24 jam lalu,1.13918,0.91632,0.91617,0.91632,0.91639,0.9163,0.69793,232575,Yogyakarta (YIA),seluruh masa uji
+Suhu,Klimatologi,1.1891,0.9133,0.91276,0.91293,0.91322,0.91354,0.76833,232575,Yogyakarta (YIA),seluruh masa uji
+Suhu,Alat ukur 24 jam sebelumnya,0.85207,0.85207,0.85227,0.85219,0.85226,0.8519,,232575,Yogyakarta (YIA),seluruh masa uji
+Suhu,Arsip ECMWF,1.0136,0.79334,0.79348,0.79339,0.79328,0.79333,,232575,Yogyakarta (YIA),seluruh masa uji
+Kelembapan,XGBoost,4.66308,4.25003,4.42197,4.24385,4.26793,4.22936,3.89548,232431,Yogyakarta (YIA),seluruh masa uji
+Kelembapan,GRU,4.82948,4.46525,4.59032,4.47693,4.46195,4.45164,4.09213,232431,Yogyakarta (YIA),seluruh masa uji
+Kelembapan,TCN,4.77157,4.37952,4.44787,4.34021,4.39885,4.38054,4.02754,232431,Yogyakarta (YIA),seluruh masa uji
+Kelembapan,LSTM,4.86198,4.48022,4.53153,4.49377,4.48439,4.46823,4.13784,232431,Yogyakarta (YIA),seluruh masa uji
+Kelembapan,Regresi linier,4.90935,4.51311,4.59493,4.45418,4.55428,4.51025,4.066,232431,Yogyakarta (YIA),seluruh masa uji
+Kelembapan,Nilai 24 jam lalu,5.8873,5.33581,5.33541,5.33587,5.33614,5.33564,4.96646,232431,Yogyakarta (YIA),seluruh masa uji
+Kelembapan,Klimatologi,4.83515,4.69648,4.6968,4.69723,4.69684,4.69597,5.17372,232431,Yogyakarta (YIA),seluruh masa uji
+Kelembapan,Alat ukur 24 jam sebelumnya,4.30952,4.30952,4.31026,4.31024,4.31046,4.30869,,232431,Yogyakarta (YIA),seluruh masa uji
+Kelembapan,Arsip ECMWF,5.11638,4.7973,4.79867,4.79801,4.79756,4.79677,,232431,Yogyakarta (YIA),seluruh masa uji
+Suhu,ECMWF,1.16916,0.84939,0.87701,0.85175,0.8649,0.83854,0.53263,21121,Yogyakarta (YIA),waktu terbit Uji 1
+Suhu,XGBoost live,1.06253,0.80143,0.81247,0.7712,0.8214,0.80321,0.57364,21121,Yogyakarta (YIA),waktu terbit Uji 1
+Suhu,Gabungan,1.08814,0.78388,0.83811,0.78078,0.79922,0.77315,0.48503,21121,Yogyakarta (YIA),waktu terbit Uji 1
+Suhu,GRU live,1.06154,0.82872,0.82547,0.79585,0.85428,0.83004,0.63133,21121,Yogyakarta (YIA),waktu terbit Uji 1
+Suhu,Gabungan GRU,1.0819,0.78784,0.83588,0.78253,0.80644,0.77695,0.504,21121,Yogyakarta (YIA),waktu terbit Uji 1
+Suhu,XGBoost final,1.03877,0.79406,0.78719,0.77737,0.8176,0.78998,0.5505,21121,Yogyakarta (YIA),waktu terbit Uji 1
+Suhu,Klimatologi,1.19642,0.9304,0.92505,0.92986,0.96012,0.91652,0.75774,21121,Yogyakarta (YIA),waktu terbit Uji 1
+Suhu,Alat ukur 24 jam sebelumnya,0.85488,0.85488,0.78207,0.8399,0.90689,0.84164,,21121,Yogyakarta (YIA),waktu terbit Uji 1
+Suhu,Arsip ECMWF,1.01133,0.79358,0.82183,0.8013,0.80756,0.78121,,21121,Yogyakarta (YIA),waktu terbit Uji 1
+Kelembapan,ECMWF,5.23379,4.60033,4.78542,4.71568,4.72013,4.47868,3.19608,21109,Yogyakarta (YIA),waktu terbit Uji 1
+Kelembapan,XGBoost live,4.67942,4.29716,4.53549,4.41546,4.39133,4.18245,4.05525,21109,Yogyakarta (YIA),waktu terbit Uji 1
+Kelembapan,Gabungan,4.66178,4.12549,4.56704,4.32124,4.2123,3.96558,3.27596,21109,Yogyakarta (YIA),waktu terbit Uji 1
+Kelembapan,GRU live,4.85941,4.55749,4.61972,4.59755,4.70869,4.46173,4.32207,21109,Yogyakarta (YIA),waktu terbit Uji 1
+Kelembapan,Gabungan GRU,4.66843,4.17715,4.56648,4.34551,4.28388,4.0231,3.35388,21109,Yogyakarta (YIA),waktu terbit Uji 1
+Kelembapan,XGBoost final,4.62761,4.23993,4.51267,4.37495,4.35587,4.10479,3.96238,21109,Yogyakarta (YIA),waktu terbit Uji 1
+Kelembapan,Klimatologi,4.80543,4.66237,4.80956,4.90571,4.86735,4.44928,5.27649,21109,Yogyakarta (YIA),waktu terbit Uji 1
+Kelembapan,Alat ukur 24 jam sebelumnya,4.46236,4.46236,4.29674,4.46583,4.56333,4.42518,,21109,Yogyakarta (YIA),waktu terbit Uji 1
+Kelembapan,Arsip ECMWF,5.11772,4.72078,4.78648,4.73613,4.60725,4.76461,,21109,Yogyakarta (YIA),waktu terbit Uji 1

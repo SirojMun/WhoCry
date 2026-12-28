@@ -1,0 +1,28 @@
+sequenceDiagram
+  actor U as Pengguna
+  participant A as Aplikasi di ponsel
+  participant S as Penyimpanan ponsel
+  participant W as Worker aplikasi
+  participant G as Berkas data
+  participant B as BMKG
+  U->>A: Buka aplikasi
+  A->>S: Baca wilayah dan data terakhir
+  S-->>A: Data tersimpan
+  A-->>U: Beranda dari data tersimpan
+  A->>W: Minta data wilayah (bila berubah)
+  W->>G: Ambil bila cache lewat 5 menit
+  G-->>W: Berkas wilayah
+  alt Data berubah
+    W-->>A: Data baru
+    A->>S: Simpan
+    A-->>U: Perbarui beranda
+  else Data sama
+    W-->>A: Tidak berubah (304)
+  else Tanpa sinyal
+    A-->>U: Tampilkan umur data tersimpan
+  end
+  A->>W: Minta peringatan aktif
+  W->>B: Ambil bila cache lewat 5 menit
+  B-->>W: Peringatan dini
+  W-->>A: Peringatan untuk wilayah ini
+  A-->>U: Peringatan resmi, bila ada

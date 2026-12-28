@@ -1,0 +1,43 @@
+ukuran,a,b,selisih,p,n,nyata,bagian
+MAE,XGBoost live,ECMWF,6.37952,0.0,261,True,utama
+MAE,Gabungan,ECMWF,-5.2341,0.0,261,True,utama
+MAE,Gabungan,XGBoost live,-10.91716,0.0,261,True,utama
+MAE,GRU live,ECMWF,9.78228,0.0,261,True,utama
+MAE,XGBoost live,GRU live,-3.09956,0.0,261,True,utama
+MAE,XGBoost live,XGBoost final,9.46152,0.0,261,True,utama
+MAE,GRU live,GRU final,7.30504,0.0,261,True,utama
+RMSE,XGBoost live,ECMWF,-2.68657,0.00048,261,True,utama
+RMSE,Gabungan,ECMWF,-11.45558,0.0,261,True,utama
+RMSE,Gabungan,XGBoost live,-9.01111,0.0,261,True,utama
+RMSE,GRU live,ECMWF,-0.90252,0.0383,261,True,utama
+RMSE,XGBoost live,GRU live,-1.80029,0.0,261,True,utama
+RMSE,XGBoost live,XGBoost final,8.25811,0.0,261,True,utama
+RMSE,GRU live,GRU final,6.36905,0.0,261,True,utama
+MAE,XGBoost live,ECMWF,11.42163,0.0,261,True,tanpa pengecualian
+MAE,Gabungan,ECMWF,-2.88224,0.00026,261,True,tanpa pengecualian
+MAE,Gabungan,XGBoost live,-12.8376,0.0,261,True,tanpa pengecualian
+MAE,GRU live,ECMWF,15.39834,0.0,261,True,tanpa pengecualian
+MAE,XGBoost live,GRU live,-3.44607,0.0,261,True,tanpa pengecualian
+MAE,XGBoost live,XGBoost final,8.18617,0.0,261,True,tanpa pengecualian
+MAE,GRU live,GRU final,6.33665,0.0,261,True,tanpa pengecualian
+RMSE,XGBoost live,ECMWF,-1.0549,0.05152,261,False,tanpa pengecualian
+RMSE,Gabungan,ECMWF,-11.0849,0.0,261,True,tanpa pengecualian
+RMSE,Gabungan,XGBoost live,-10.13693,0.0,261,True,tanpa pengecualian
+RMSE,GRU live,ECMWF,1.00905,0.64578,261,False,tanpa pengecualian
+RMSE,XGBoost live,GRU live,-2.04333,0.0,261,True,tanpa pengecualian
+RMSE,XGBoost live,XGBoost final,7.38119,0.0,261,True,tanpa pengecualian
+RMSE,GRU live,GRU final,5.67156,0.0,261,True,tanpa pengecualian
+MAE,XGBoost live,ECMWF,5.8538,0.00272,162,True,sejak 30-9-2025
+MAE,Gabungan,ECMWF,-5.50347,0.0,162,True,sejak 30-9-2025
+MAE,Gabungan,XGBoost live,-10.72921,0.0,162,True,sejak 30-9-2025
+MAE,GRU live,ECMWF,9.62775,1e-05,162,True,sejak 30-9-2025
+MAE,XGBoost live,GRU live,-3.44251,0.0,162,True,sejak 30-9-2025
+MAE,XGBoost live,XGBoost final,10.09764,0.0,162,True,sejak 30-9-2025
+MAE,GRU live,GRU final,7.88793,0.0,162,True,sejak 30-9-2025
+RMSE,XGBoost live,ECMWF,-3.52598,0.00494,162,True,sejak 30-9-2025
+RMSE,Gabungan,ECMWF,-11.78573,0.0,162,True,sejak 30-9-2025
+RMSE,Gabungan,XGBoost live,-8.56163,0.0,162,True,sejak 30-9-2025
+RMSE,GRU live,ECMWF,-1.58648,0.09099,162,False,sejak 30-9-2025
+RMSE,XGBoost live,GRU live,-1.97076,0.0,162,True,sejak 30-9-2025
+RMSE,XGBoost live,XGBoost final,8.6442,0.0,162,True,sejak 30-9-2025
+RMSE,GRU live,GRU final,6.66585,0.0,162,True,sejak 30-9-2025

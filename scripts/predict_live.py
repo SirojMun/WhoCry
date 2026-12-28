@@ -1,6 +1,6 @@
 """Satu siklus prediksi realtime (dijalankan tiap jam oleh .github/workflows/predict.yml).
 
-    python scripts/predict_live.py --out <folder data-live> [--model-dir <folder model>]
+    python scripts/predict_live.py --out <folder data-live> [--model-dir <folder model>] [--bmkg <latest.csv.gz>]
 
 Menulis ke <out>:
   latest_predictions.csv                 prediksi 24 jam terbaru
@@ -9,6 +9,7 @@ Menulis ke <out>:
   observations/YYYY/MM/DD/HH.csv.gz      arsip data jam terakhir (kebenaran dasar realtime)
   alerts_state.json                      riwayat peringatan
   wind.json                              grid angin 0,25° sekarang s.d. +24 jam (animasi dasbor)
+  app/                                   berkas kecil untuk aplikasi web (lihat whocry/realtime/app_data.py)
 """
 
 import argparse
@@ -18,6 +19,7 @@ from pathlib import Path
 import pandas as pd
 
 from whocry import settings
+from whocry.realtime import app_data
 from whocry.realtime.alerts import process
 from whocry.realtime.predict import fetch_latest, fetch_wind_grid, forecast, load_artifact
 
@@ -28,6 +30,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--model-dir", type=Path, default=None)
+    ap.add_argument("--bmkg", default=None, help="berkas atau URL snapshot BMKG terbaru, ditampilkan di aplikasi")
     args = ap.parse_args()
 
     locations = pd.read_csv(settings.LOCATIONS_CSV, dtype={"adm2": str, "adm4_bmkg": str})
@@ -52,6 +55,10 @@ def main():
     old = json.loads(wind_path.read_text()) if wind_path.exists() else {}
     if old.get("times", [None])[0] != f"{now:%Y-%m-%d %H:%M}":
         wind_path.write_text(json.dumps(fetch_wind_grid(), separators=(",", ":")))
+
+    if artifact is not None:   # tanpa model terlatih, peluang hujannya tidak berarti
+        app_data.write(out / "app", app_data.build(pred, hourly, locations, app_data.load_calibration(),
+                                                   app_data.read_bmkg(args.bmkg), json.loads(wind_path.read_text())))
 
     new_events = process(pred, locations, out / "alerts_state.json")
     print(f"diterbitkan {stamp} UTC dengan {pred['model'].iloc[0]}; {len(pred)} baris; "

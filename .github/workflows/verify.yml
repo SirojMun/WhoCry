@@ -1,0 +1,51 @@
+name: Akurasi harian
+
+on:
+  schedule:
+    - cron: "23 20 * * *"   # tiap hari 03.23 WIB
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-live          # sama dengan predict.yml agar tidak bentrok saat push
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          ref: data-live
+          path: store
+
+      - uses: actions/checkout@v4
+        with:
+          ref: data-bmkg
+          path: store-bmkg
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pasang dependensi
+        run: pip install numpy pandas requests
+
+      - name: Hitung akurasi
+        env:
+          PYTHONPATH: src
+        run: python scripts/verify_live.py --live store --bmkg store-bmkg
+
+      - name: Simpan ke branch data-live
+        working-directory: store
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app
+          git commit -q -m "Akurasi $(date -u +'%Y-%m-%d')" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done

@@ -31,7 +31,7 @@ def load(data_path=None):
 
 
 def run(cfg, variant, hourly, locations, out_dir, stride=1, max_test_samples=None, log=print):
-    run_id = f"{datetime.now():%Y%m%d-%H%M%S}_{cfg.model}_{variant}_s{cfg.seed}"
+    run_id = f"{datetime.now():%Y%m%d-%H%M%S}_{cfg.model}{'-res' if cfg.residual else ''}_{variant}_s{cfg.seed}"
     out = Path(out_dir) / run_id
     out.mkdir(parents=True, exist_ok=True)
     data, index, meta = prepare(hourly, locations, variant, stride=stride)
@@ -70,6 +70,7 @@ def main():
     ap.add_argument("--hidden", type=int, default=64)
     ap.add_argument("--layers", type=int, default=1)
     ap.add_argument("--dropout", type=float, default=0.1)
+    ap.add_argument("--residual", action="store_true", help="LSTM/GRU: tambah nilai terakhir berbobot per horizon")
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--batch-size", type=int, default=1024)
     ap.add_argument("--max-epochs", type=int, default=30)
@@ -80,6 +81,7 @@ def main():
     ap.add_argument("--out", type=Path, default=settings.ROOT / "outputs")
     a = ap.parse_args()
     cfg = TrainConfig(model=a.model, hidden=a.hidden, layers=a.layers, dropout=a.dropout, lr=a.lr,
+                      residual=a.residual,
                       batch_size=a.batch_size, max_epochs=a.max_epochs,
                       max_train_samples=a.max_train_samples, seed=a.seed)
     hourly, locations = load(a.data)

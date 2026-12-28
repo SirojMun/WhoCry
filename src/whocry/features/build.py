@@ -114,9 +114,12 @@ class WindowData:
     variant: str
     wind: np.ndarray | None = None   # [T, L, 2] angin u/v mentah (km/jam), wajib untuk S4
     geo: tuple | None = None         # upwind_geometry(lat, lon), wajib untuk S4
+    wind_scale: tuple | None = None  # (rerata, simpangan baku) wind_u/wind_v, dipakai model graf
     n_in: int = settings.INPUT_HOURS
     n_out: int = settings.HORIZON_HOURS
     n_targets: int = len(TARGET_NAMES)
+    group: int = 1                   # > 1: batch dibentuk per blok baris berurutan (GNN: semua lokasi pada satu waktu)
+    _hourly: np.ndarray | None = field(default=None, init=False, repr=False)
     _offsets_in: np.ndarray = field(init=False, repr=False)
     _offsets_out: np.ndarray = field(init=False, repr=False)
 
@@ -143,6 +146,20 @@ class WindowData:
             f += self.X.shape[1] * self.X.shape[2] + self.X.shape[1]
         return f
 
+    def precompute(self):
+        """Hitung fitur tiap jam satu kali; setelah itu batch tinggal mengiris jendela (jauh lebih cepat).
+
+        Berlaku untuk semua varian karena fitur pada suatu jam tidak bergantung pada jendelanya.
+        """
+        T, L = self.X.shape[:2]
+        self._hourly = None
+        Z = np.empty((T, L, self.n_features), dtype="float32")
+        for t in [*range(self.n_in - 1, T, self.n_in), T - 1]:
+            idx = np.column_stack([np.full(L, t), np.arange(L)])
+            Z[t - self.n_in + 1:t + 1] = self.batch_inputs(idx).transpose(1, 0, 2)
+        self._hourly = Z
+        return self
+
     def batch(self, idx):
         """idx: [B, 2] berisi (t, l). Keluaran x [B, n_in, F] dan y [B, n_out, n_targets]."""
         t, l = idx[:, 0], idx[:, 1]
@@ -154,6 +171,8 @@ class WindowData:
         """Hanya masukan x [B, n_in, F]; dipakai juga saat realtime (target belum ada)."""
         t, l = idx[:, 0], idx[:, 1]
         tin = t[:, None] + self._offsets_in             # [B, n_in]
+        if self._hourly is not None:
+            return self._hourly[tin, l[:, None]]
         parts = [self.X[tin, l[:, None]], self.T_feat[tin]]
         if self.variant in ("S1", "S2", "S3", "S4"):
             parts.append(np.repeat(self.static[l][:, None, :], self.n_in, axis=1))
@@ -192,6 +211,7 @@ def prepare(hourly, locations, variant, stride=1,
         variant=variant,
         wind=X[..., WIND_IDX].copy(),
         geo=upwind_geometry(locations["lat"], locations["lon"]),
+        wind_scale=(x_scaler.mean[WIND_IDX], x_scaler.std[WIND_IDX]),
     )
     index = {name: sample_index(X, b, stride=stride) for name, b in bounds.items()}
     meta = dict(times=times, bounds=bounds, x_scaler=x_scaler, s_scaler=s_scaler,

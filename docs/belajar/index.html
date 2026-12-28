@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Cara kerja WhoCry</title>
+<meta name="claude:search" content="Halaman belajar interaktif tentang WhoCry, penelitian prediksi cuaca per jam untuk 40 kabupaten dan kota di Jawa Tengah dan DIY. Isinya data, fitur, LSTM, GRU, XGBoost, cara menilai, hasil percobaan, pelatihan ulang, aplikasi, latihan tanya jawab sidang, dan kamus istilah. Pembaca mencoba peraga dengan penggeser: prediksi nyata, arah angin, gerbang GRU, pohon XGBoost, ambang hujan. Latarnya langit biru, gunung, dan sawah.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#061820);--ink:light-dark(#10252c,#e6f0ef);--redup:light-dark(#4a626a,#a3bcc0);--garis:light-dark(#cfdedd,#1f3f49);
+  --hijau:light-dark(#0f6a58,#8fd6a8);--dihijau:light-dark(#ffffff,#06231c);--hati:light-dark(#fff0bd,#35310f);
+  --papan:light-dark(#0b4550,#0b3a46);--kabur:#bcd3d6;--kisi:rgb(255 255 255/.17);--kuning:#ffd257;
+  --gru:#d28e05;--lin:#338ced;--xgb:#e76624;--lstm:#9887ef;--lain:#8fb3ba}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4,p,ul,ol,dl,dd,figure,table{margin:0;padding:0}
+h1,h2{font-weight:800;line-height:1.06;letter-spacing:-.03em;text-wrap:balance}
+h1{font-size:clamp(36px,5.4vw,52px)}h2{font-size:clamp(28px,3.6vw,40px)}
+h3{font-size:21px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
+p,li,dd{max-width:68ch;text-wrap:pretty}
+a{color:var(--hijau);text-underline-offset:3px}
+code{font:.88em/1.4 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--hijau);outline-offset:3px;border-radius:6px}
+.band{padding-block:clamp(36px,5vw,68px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.lebar{max-width:1160px;margin-inline:auto;display:grid;gap:clamp(26px,3vw,40px)}
+.kepala{display:grid;gap:12px}.kepala p{font-size:18px;color:var(--redup)}
+.dua{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:38px 60px;align-items:start}
+.topik{display:grid;gap:12px}
+.topik>p:first-of-type{font-weight:600}
+.topik ul,.topik ol{padding-left:1.25em;display:grid;gap:6px}
+.kode{display:inline-block;margin-right:6px;padding:1px 8px 2px;border-radius:6px;background:var(--hijau);color:var(--dihijau);font-size:15px;font-weight:700;letter-spacing:0;text-decoration:none;vertical-align:1px}
+.hati{background:var(--hati);padding:12px 16px;border-radius:10px}
+details{border-top:1px solid var(--garis);padding-top:10px}
+summary{cursor:pointer;font-weight:700;color:var(--hijau);min-height:32px;padding-block:4px}
+details[open]>summary{margin-bottom:8px}
+details>*+*{margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.45}
+th,td{text-align:left;vertical-align:top;padding:9px 14px 9px 0;border-bottom:1px solid var(--garis)}
+th{font-weight:700;color:var(--redup)}td:first-child{font-weight:600}
+pre,.scroll{overflow-x:auto}
+pre{margin:0;padding:12px 14px;border-radius:10px;background:light-dark(#eef4e6,#0c2a33);font:14px/1.6 ui-monospace,Consolas,monospace}
+.rumus{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 20px;padding:14px 16px;border-radius:10px;background:light-dark(#eef4e6,#0c2a33);font-size:15.5px;align-items:baseline}
+.rumus dt{font-weight:600}.rumus dd{font:14.5px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+@media(max-width:560px){.rumus{grid-template-columns:minmax(0,1fr);gap:0}.rumus dd+dt{margin-top:10px}}
+
+/* Kepala halaman: langit, gunung, dan sawah dari aplikasinya */
+.langit{background:linear-gradient(#0d4794,#1c64b8 58%,#5aa9e2 86%,#b4def2);color:#fff;position:relative}
+.langit .band{padding-bottom:0}
+.langit p{font-size:18px;max-width:60ch}
+.langit p+p{margin-top:-14px}
+.langit img{display:block;width:100%;height:clamp(150px,20vw,320px);object-fit:cover;object-position:50% 100%;margin-top:clamp(-36px,-2vw,-8px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .langit{background:linear-gradient(#050d2a,#10265c 60%,#28508c)}:root:not([data-theme=light]) .langit img{filter:brightness(.62) saturate(.85)}}
+:root[data-theme=dark] .langit{background:linear-gradient(#050d2a,#10265c 60%,#28508c)}:root[data-theme=dark] .langit img{filter:brightness(.62) saturate(.85)}
+
+nav{background:var(--bg);border-bottom:1px solid var(--garis);display:flex;gap:4px;padding:6px max(5vw,16px);z-index:3}
+nav a{flex:none;padding:10px 12px;color:var(--ink);font-weight:600;font-size:15px;text-decoration:none;border-radius:8px}
+nav a:hover{background:light-dark(#eef4e6,#0c2a33)}
+@media(min-width:900px){nav{position:sticky;top:0}}
+
+/* Papan peraga */
+.papan{background:var(--papan);color:#fff}
+.papan :focus-visible{outline-color:var(--kuning)}
+.papan .kode{background:var(--kuning);color:#0b2e36}
+.papan a:not(.kode){color:var(--kuning)}
+.papan .kepala p{color:#e2eeee}
+.peraga{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px clamp(24px,4vw,60px);align-items:start}
+.peraga>div{display:grid;gap:16px}
+.peraga p{color:#e2eeee}.peraga .kecil{color:var(--kabur)}
+.kecil{font-size:14.5px;line-height:1.5;color:var(--redup)}.kecil code{font-size:13px}
+@media(max-width:900px){.peraga{grid-template-columns:minmax(0,1fr)}}
+.peraga+.peraga{border-top:1px solid var(--kisi);padding-top:clamp(28px,4vw,44px);margin-top:8px}
+svg.grafik{display:block;width:100%;touch-action:pan-y;font:500 13px "Plus Jakarta Sans",system-ui,sans-serif}
+.grafik text{fill:var(--kabur)}.grafik .terang{fill:#fff;font-weight:600}
+.pilih{display:flex;flex-wrap:wrap;gap:8px}
+.pilih button,.papan select{min-height:44px;padding:8px 14px;border:0;border-radius:10px;background:rgb(255 255 255/.12);color:#fff;font:600 15px/1.25 "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer;text-align:left}
+.pilih button:hover{background:rgb(255 255 255/.2)}
+.pilih button[aria-pressed=true]{background:var(--kuning);color:#0b2e36}
+.model button{display:flex;align-items:center;gap:10px}
+.model button::before{content:"";flex:none;width:20px;height:4px;border-radius:2px;background:var(--w)}
+.model button small{display:block;font-size:14px;font-weight:500}
+.model button[aria-pressed=false]{background:none;box-shadow:inset 0 0 0 1px rgb(255 255 255/.3);color:var(--kabur)}
+.model button[aria-pressed=true]{background:rgb(255 255 255/.16);color:#fff}
+.papan select{width:100%;font-size:16px}.papan option{color:#10252c;background:#fff}
+.geser{display:grid;gap:2px}.geser label{font-weight:600;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.geser output{color:var(--kuning);font-weight:700;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--kuning);cursor:pointer;background:none}
+.baca{min-height:3.2em;font-variant-numeric:tabular-nums}
+.balok{display:grid;gap:8px}
+.balok>div{display:grid;grid-template-columns:minmax(0,12.5em) minmax(0,1fr) minmax(0,8.5em);gap:4px 14px;align-items:center;font-size:15.5px;line-height:1.3}
+.balok i{display:block;height:20px;border-radius:0 5px 5px 0;background:var(--w,var(--lain))}
+.balok b{font-weight:700;font-variant-numeric:tabular-nums}
+.balok .redup{opacity:.62}
+.legenda{display:flex;flex-wrap:wrap;gap:4px 18px}.legenda span{display:inline-flex;align-items:center;gap:8px}.legenda i{width:20px;height:4px;border-radius:2px;background:var(--w)}.legenda i.titik{height:0;border-radius:0;background:none;border-top:3px dotted var(--w)}
+@media(max-width:560px){.balok>div{grid-template-columns:minmax(0,1fr) auto}.balok>div>:nth-child(2){grid-row:2;grid-column:1/-1}}
+.angka{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.angka b{display:block;font-size:clamp(28px,4vw,40px);font-weight:800;line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.angka span{font-size:14.5px;line-height:1.35;color:var(--kabur);display:block}
+.pecah{display:grid;gap:14px}
+.pecah p{font-size:15.5px;margin-bottom:5px}
+.pecah div>span{display:flex;height:34px;border-radius:6px;overflow:hidden;gap:2px}
+.pecah i{display:block;font-style:normal}
+figure svg.alur{display:block;width:100%;height:auto;font:600 14px "Plus Jakarta Sans",system-ui,sans-serif}
+figure svg.tegak{display:none;max-width:440px;font-size:15px}
+@media(max-width:1159px){figure svg.datar{display:none}figure svg.tegak{display:block}}
+figcaption{margin-top:10px;font-size:15px;color:var(--redup);max-width:75ch}
+
+/* Tanya jawab dan kamus */
+.tanya{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:0 60px;align-items:start}
+.tanya details{padding:12px 0}
+.tanya summary{color:var(--ink);font-size:17px;line-height:1.4}
+.kamus{columns:2 430px;column-gap:60px}
+.kamus div{break-inside:avoid;padding:9px 0;border-bottom:1px solid var(--garis)}
+.kamus dt{font-weight:700}.kamus dd{font-size:15.5px;color:var(--redup)}
+.tiga{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:32px 48px}
+.tiga h3{margin-bottom:8px}.tiga ul{padding-left:1.2em;display:grid;gap:7px}
+@media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--garis)}.stack td{display:block;border:0;padding:2px 0}.stack td:not(:first-child)::before{content:attr(data-l) ": ";color:var(--redup);font-weight:600}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="langit">
+  <div class="band"><div class="lebar">
+    <h1>Cara kerja WhoCry</h1>
+    <p>WhoCry menebak cuaca 24 jam ke depan di 40 kabupaten/kota Jawa Tengah dan DIY. Halaman ini menjelaskan data, model, dan percobaan yang saya kerjakan, supaya kamu bisa menjelaskannya sendiri saat sidang.</p>
+    <p>Setiap topik punya kode, misalnya D3. Kalau ada yang ingin ditanyakan, sebut kodenya di percakapan kita.</p>
+  </div></div>
+  <img src="pemandangan.svg" alt="">
+</header>
+
+<section class="band papan" aria-labelledby="a0">
+  <div class="lebar"><div class="peraga">
+    <div>
+      <h2 id="a0">Satu tebakan sungguhan</h2>
+      <p>Garis putih adalah cuaca yang terjadi. Garis berwarna adalah tebakan yang dibuat pada jam terbit, tanpa melihat jam sesudahnya. Cari hari ketika modelnya meleset jauh.</p>
+      <select id="tempat" aria-label="Wilayah"></select>
+      <div class="geser"><label for="waktu">Terbit <output id="waktu-teks" for="waktu"></output></label><input type="range" id="waktu" min="0" max="15" value="6"></div>
+      <div class="pilih" id="ubahan" role="group" aria-label="Variabel cuaca"></div>
+    </div>
+    <div>
+      <svg class="grafik" id="g-contoh" role="img" aria-label="Cuaca 24 jam sebelum dan sesudah jam terbit, beserta tebakan tiap model"></svg>
+      <p class="baca kecil" id="baca-contoh" aria-live="polite"></p>
+      <div class="pilih model" id="pilih-model" role="group" aria-label="Model yang ditampilkan"></div>
+      <p class="kecil">Enam belas waktu terbit yang berjarak sama sepanjang 2025–2026, tidak dipilih-pilih. Modelnya dilatih dengan data 2017–2023, jadi belum pernah melihat hari-hari ini.</p>
+    </div>
+  </div></div>
+</section>
+
+<nav class="scroll" aria-label="Bagian halaman">
+  <a href="#gambaran">A Gambaran</a><a href="#data">B Data</a><a href="#tetangga">C Tetangga</a><a href="#model">D Model</a><a href="#latihan">E Latihan</a><a href="#penilaian">F Penilaian</a><a href="#hasil">G Hasil</a><a href="#ulang">H Pelatihan ulang</a><a href="#sistem">I Sistem</a><a href="#aplikasi">J Aplikasi</a><a href="#kesalahan">K Kesalahan</a><a href="#status">L Status</a><a href="#sidang">M Latihan sidang</a><a href="#kamus">N Kamus</a><a href="#berkas">O Peta kode</a>
+</nav>
+
+<main>
+<section class="band" id="gambaran"><div class="lebar">
+  <div class="kepala"><h2>Gambaran besar</h2><p>Baca bagian ini dulu, lalu G untuk hasilnya. Bagian lain bisa dibaca sesuai kebutuhan.</p></div>
+  <div class="dua">
+    <article class="topik" id="a1"><h3><a class="kode" href="#a1">A1</a>Apa yang ditebak</h3>
+      <p>Masukannya cuaca 24 jam terakhir. Keluarannya 96 angka: suhu, kelembapan, tutupan awan, dan curah hujan untuk tiap jam selama 24 jam ke depan.</p>
+      <p>Karena yang ditebak angka, ini masalah regresi, bukan klasifikasi. Satu model melayani semua wilayah, dan tebakannya dihitung ulang setiap ada data baru.</p>
+      <p>Model tidak diberi rumus fisika cuaca. Ia mencari pola dari jutaan contoh masa lalu: kalau 24 jam terakhir begini, biasanya 24 jam berikutnya begitu.</p>
+    </article>
+    <article class="topik" id="a2"><h3><a class="kode" href="#a2">A2</a>Mana yang sudah ada, mana yang saya tambahkan</h3>
+      <p>Penguji bisa menanyakan ini, jadi bedakan dengan jelas.</p>
+      <p><b>Sudah ada di repositori:</b> pengunduh data, fitur S0–S4, regresi linier, LSTM, GRU, pelatihan penuhnya di Kaggle, strategi R0–R4 dan R2R, uji Diebold–Mariano, dasbor, serta prediksi dan pelatihan ulang otomatis.</p>
+      <p><b>Saya tambahkan pada 24–27 Desember 2026:</b> daftar 194 artikel, pemeriksaan dengan alat ukur bandara, 10 metode pembanding (termasuk XGBoost, SARIMA, dan TCN) beserta klimatologi, 5 strategi pelatihan ulang dari artikel, pelatihan penuh dan ujian akhirnya pada 2025–2026 (G, H), pemeriksaan data saat berjalan, perbaikan pengumpul data BMKG, serta aplikasi web dan Android.</p>
+    </article>
+  </div>
+  <figure id="a3"><h3 style="margin-bottom:16px"><a class="kode" href="#a3">A3</a>Alur dari data sampai aplikasi</h3><svg class="alur datar" viewBox="0 0 1040 292" role="img" aria-label="Alur dari data sampai aplikasi: data lama dipakai melatih bobot model, data 24 jam terakhir dipakai menebak, hasilnya tampil di aplikasi bersama informasi BMKG" fill="none" stroke="currentColor" stroke-width="1.6">
+    <defs><marker id="panah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor" stroke="none"/></marker></defs>
+    <rect x="1" y="34" width="190" height="66" rx="10"/><rect x="301" y="34" width="210" height="66" rx="10"/><rect x="621" y="34" width="150" height="66" rx="10"/>
+    <rect x="1" y="190" width="190" height="66" rx="10"/><rect x="301" y="190" width="210" height="66" rx="10"/><rect x="621" y="190" width="150" height="66" rx="10" fill="#ffd257" stroke="none"/><rect x="881" y="190" width="158" height="66" rx="10"/><rect x="881" y="34" width="158" height="66" rx="10"/>
+    <g marker-end="url(#panah)"><path d="M191 67H298"/><path d="M511 67H618"/><path d="M696 100V187"/><path d="M191 223H298"/><path d="M511 223H618"/><path d="M771 223H878"/><path d="M960 100V187"/></g>
+    <g fill="currentColor" stroke="none" text-anchor="middle"><text x="96" y="63">Cuaca 2017–2023</text><text x="406" y="63">Latihan</text><text x="696" y="72">Bobot model</text><text x="96" y="219">24 jam terakhir</text><text x="406" y="219">39 ciri per jam</text><text x="960" y="219">Aplikasi</text><text x="960" y="72">BMKG</text>
+      <g font-weight="500" font-size="13"><text x="96" y="83">40 wilayah, per jam</text><text x="406" y="83">tebak, ukur salah, geser bobot</text><text x="96" y="239">dari Open-Meteo</text><text x="406" y="239">termasuk tetangga dan waktu</text><text x="960" y="239">web dan Android</text><text x="244" y="57">2,45 juta contoh</text><text x="564" y="57">disimpan</text><text x="244" y="213">diolah</text><text x="564" y="213">dibaca</text><text x="825" y="213">96 angka</text></g>
+      <g font-weight="500" font-size="13" text-anchor="start"><text x="708" y="148">dipakai</text><text x="948" y="148" text-anchor="end">peringatan resmi</text></g></g>
+    <g fill="#10252c" stroke="none" text-anchor="middle"><text x="696" y="228">Model GRU</text></g>
+    <g fill="currentColor" stroke="none" font-size="13" font-weight="500"><text x="1" y="20">Sesekali: melatih</text><text x="1" y="280">Setiap jam: menebak</text></g>
+  </svg>
+  <svg class="alur tegak" viewBox="0 0 340 412" role="img" aria-label="Alur dari data sampai aplikasi: data lama dipakai melatih bobot model, data 24 jam terakhir dipakai menebak, hasilnya tampil di aplikasi bersama peringatan BMKG" fill="none" stroke="currentColor" stroke-width="1.5">
+    <defs><marker id="panah-tegak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor" stroke="none"/></marker></defs>
+    <rect x="1" y="28" width="138" height="64" rx="10"/><rect x="1" y="132" width="138" height="82" rx="10"/><rect x="1" y="254" width="138" height="52" rx="10"/><rect x="1" y="346" width="138" height="64" rx="10"/>
+    <rect x="201" y="28" width="138" height="64" rx="10"/><rect x="201" y="132" width="138" height="82" rx="10"/><rect x="201" y="254" width="138" height="52" rx="10" fill="#ffd257" stroke="none"/><rect x="201" y="346" width="138" height="64" rx="10"/>
+    <g marker-end="url(#panah-tegak)"><path d="M70 92V129"/><path d="M70 214V251"/><path d="M139 280H198"/><path d="M270 92V129"/><path d="M270 214V251"/><path d="M270 306V343"/><path d="M139 378H198"/></g>
+    <g fill="currentColor" stroke="none" text-anchor="middle"><text x="70" y="56">Cuaca 2017–2023</text><text x="70" y="158">Latihan</text><text x="70" y="285">Bobot model</text><text x="70" y="374">BMKG</text><text x="270" y="56">24 jam terakhir</text><text x="270" y="158">39 ciri per jam</text><text x="270" y="374">Aplikasi</text>
+      <g font-weight="500" font-size="14"><text x="70" y="77">40 wilayah, per jam</text><text x="70" y="179">tebak, ukur salah,</text><text x="70" y="198">geser bobot</text><text x="70" y="395">peringatan resmi</text><text x="270" y="77">dari Open-Meteo</text><text x="270" y="179">termasuk tetangga</text><text x="270" y="198">dan waktu</text><text x="270" y="395">web dan Android</text><text x="168" y="272">dipakai</text></g>
+      <g font-weight="500" font-size="14" text-anchor="start"><text x="1" y="16">Sesekali: melatih</text><text x="201" y="16">Tiap jam: menebak</text><text x="79" y="115">2,45 juta contoh</text><text x="79" y="237">disimpan</text><text x="279" y="115">diolah</text><text x="279" y="237">dibaca</text><text x="279" y="329">96 angka</text></g></g>
+    <text x="270" y="285" fill="#10252c" stroke="none" text-anchor="middle">Model GRU</text>
+  </svg>
+  <figcaption>Dua pekerjaan yang terpisah. Melatih itu berat dan jarang dilakukan. Menebak itu ringan, sehingga bisa dihitung di HP.</figcaption></figure>
+</div></section>
+
+<section class="band" id="data" style="padding-top:0"><div class="lebar">
+  <div class="kepala"><h2>Data</h2><p>Dari mana datanya, bagaimana dibagi, dan apa yang diubah sebelum masuk ke model.</p></div>
+  <div class="dua">
+    <article class="topik" id="b1"><h3><a class="kode" href="#b1">B1</a>Dari mana angkanya</h3>
+      <p>Data latihnya hasil hitungan ECMWF IFS, model cuaca global milik Eropa, yang diambil lewat Open-Meteo. Bukan catatan alat ukur.</p>
+      <p>Isinya per jam sejak 1 Januari 2017 di 40 titik, satu di tiap ibu kota kabupaten/kota. Sampai 26 Desember 2026 ada 87.528 jam per wilayah atau 3,5 juta baris, tanpa jam yang hilang.</p>
+      <p>Arsip itu sendiri sambungan jam-jam awal dari banyak prakiraan. Sampai 29 September 2025 yang disambung 12 jam pertama dari dua prakiraan sehari, sesudahnya 6 jam pertama dari empat prakiraan sehari. Tulis ini di bab data.</p>
+      <p class="hati">Jadi "galat 0,66 °C" berarti selisih terhadap IFS, bukan terhadap termometer. Tulis ini di batasan penelitian.</p>
+    </article>
+    <article class="topik" id="b2"><h3><a class="kode" href="#b2">B2</a>Latih, validasi, uji</h3>
+      <p>Data dibagi menurut waktu: 2017–2023 untuk belajar, 2024 untuk memilih setelan, 2025 dan sesudahnya untuk ujian akhir.</p>
+      <p>Kalau diacak, jam 10.00 bisa masuk data latih dan jam 11.00 hari yang sama masuk data uji. Keduanya hampir sama (korelasi suhu antarjam 0,94), sehingga model seperti mendapat bocoran soal.</p>
+      <p>Saat menyeleksi metode, pembagiannya saya geser satu tahun lebih awal: latih 2017–2022, setelan dipilih pada 2023, dan nilainya dibandingkan pada 2024. Data 2025 ke atas tidak dipakai untuk memilih metode.</p>
+    </article>
+    <article class="topik" id="b3"><h3><a class="kode" href="#b3">B3</a>Ciri yang dibaca model</h3>
+      <p>Setiap jam diringkas menjadi 39 angka, yang disebut ciri atau fitur.</p>
+      <table class="stack"><thead><tr><th>Kelompok</th><th>Jumlah</th><th>Isi</th></tr></thead><tbody>
+        <tr><td>Cuaca sendiri</td><td>15</td><td>4 sasaran, titik embun, awan rendah/menengah/tinggi, 2 tekanan udara, angin, embusan, radiasi matahari, angin u dan v</td></tr>
+        <tr><td>Waktu</td><td>4</td><td>Sinus dan kosinus dari jam dan dari hari dalam setahun</td></tr>
+        <tr><td>Letak</td><td>5</td><td>Lintang, bujur, ketinggian, jarak ke pantai utara dan selatan</td></tr>
+        <tr><td>Tetangga</td><td>15</td><td>15 ciri cuaca yang sama, dirata-rata dari wilayah di arah datangnya angin</td></tr></tbody></table>
+    </article>
+    <article class="topik" id="b4"><h3><a class="kode" href="#b4">B4</a>Empat pengolahan yang perlu bisa kamu jelaskan</h3>
+      <p>Angka mentah sering menyesatkan model, jadi diubah dulu.</p>
+      <ul>
+        <li><b>Jam jadi sinus dan kosinus.</b> Sebagai angka, 23 dan 0 berjauhan. Di lingkaran, keduanya bersebelahan.</li>
+        <li><b>Arah angin jadi u dan v.</b> Alasannya sama: 359° dan 1° hampir searah.</li>
+        <li><b>Hujan jadi log(1 + mm).</b> Pada 67% jam tidak ada hujan sama sekali, sedangkan yang tertinggi 67 mm. Logaritma mendekatkan jarak itu.</li>
+        <li><b>Normalisasi.</b> Tiap ciri dikurangi rata-rata lalu dibagi simpangan bakunya. Keduanya dihitung dari data latih saja, supaya masa depan tidak ikut masuk.</li>
+      </ul>
+      <p>Celah data paling panjang 3 jam diisi garis lurus. Celah yang lebih panjang membuat contohnya dibuang.</p>
+    </article>
+  </div>
+</div></section>
+
+<section class="band papan"><div class="lebar">
+  <div class="peraga" id="b5">
+    <div>
+      <h3><a class="kode" href="#b5">B5</a>Satu contoh latihan adalah jendela 48 jam</h3>
+      <p>24 jam pertama jadi masukan, 24 jam berikutnya jadi jawaban. Geser jendelanya melewati pergantian tahun.</p>
+      <div class="geser"><label for="jendela">Jam terbit <output id="jendela-teks"></output></label><input type="range" id="jendela" min="-36" max="35" value="-30"></div>
+    </div>
+    <div><svg class="grafik" id="g-jendela" role="img" aria-label="Jendela 48 jam di sekitar batas data latih dan validasi"></svg>
+      <p class="kecil">Kalau contoh yang menyeberang tetap dipakai, sebagian jawaban validasi ikut dipelajari saat latihan. Itu yang disebut kebocoran data.</p></div>
+  </div>
+  <div class="peraga" id="b6">
+    <div>
+      <h3><a class="kode" href="#b6">B6</a>Bagaimana kalau dibandingkan dengan alat ukur?</h3>
+      <p>Saya cocokkan suhu WhoCry dengan laporan cuaca bandara (METAR), Oktober–Desember 2026.</p>
+      <p>Di kedua bandara WhoCry lebih dekat ke alat ukur daripada prakiraan BMKG, tetapi kalah dari tebakan "sama seperti kemarin".</p>
+      <p class="kecil">Sebagian penyebabnya selisih tetap antara IFS dan alat ukur. Setelah selisih itu dikoreksi, galat di Ahmad Yani turun menjadi 1,05 °C. Ini hanya dua bulan dan hanya GRU. Hasil dua tahun untuk semua model ada di G8.</p>
+    </div>
+    <div id="bandara"></div>
+  </div>
+</div></section>
+
+<section class="band" id="tetangga"><div class="lebar">
+  <div class="kepala"><h2>Cuaca tetangga</h2><p>Hujan yang akan turun di sini sering sedang berada di wilayah sebelah, di arah datangnya angin.</p></div>
+  <div class="dua">
+    <article class="topik" id="c1"><h3><a class="kode" href="#c1">C1</a>Lima varian masukan</h3>
+      <p>Modelnya sama, yang berbeda hanya apa yang boleh ia lihat. Dengan begitu manfaat tiap tambahan bisa diukur.</p>
+      <table class="stack"><thead><tr><th>Varian</th><th>Yang dilihat</th><th>Ciri per jam</th></tr></thead><tbody>
+        <tr><td>S0</td><td>Cuaca sendiri dan waktu</td><td>19</td></tr><tr><td>S1</td><td>S0 + letak wilayah</td><td>24</td></tr><tr><td>S2</td><td>S1 + rata-rata 4 tetangga terdekat</td><td>39</td></tr><tr><td>S3</td><td>S1 + cuaca semua 40 wilayah</td><td>664</td></tr><tr><td>S4</td><td>S1 + tetangga di arah datangnya angin</td><td>39</td></tr></tbody></table>
+    </article>
+    <article class="topik" id="c2"><h3><a class="kode" href="#c2">C2</a>Apakah terbukti membantu?</h3>
+      <p>Ya. Pada data uji 2025–2026 galat turun 2,0% pada XGBoost, 1,2% pada regresi linier, dan 0,6% pada GRU. Ketiganya nyata.</p>
+      <p>Yang paling terbantu adalah awan 1 jam ke depan: 4,9% pada XGBoost dan 4,0% pada GRU.</p>
+      <p>Pada GRU ada harganya. Suhu 1 jam ke depan memburuk 3,7% dan kelembapan 2,6%. Manfaat totalnya juga hanya sebesar beda antarseed (E2), jadi sebut kecil. XGBoost membaik hampir di semua variabel dan jam.</p>
+      <details><summary>Rumus bobot S4</summary>
+        <p>Bobot tetangga j untuk wilayah i adalah <code>max(0, cos θ)² / jarak</code>. θ adalah sudut antara arah tiupan angin dan arah dari j ke i. Hanya wilayah dalam radius 150 km yang dihitung, lalu bobotnya dibagi supaya jumlahnya 1. Kalau tidak ada wilayah di arah itu, dipakai 4 tetangga terdekat seperti S2.</p>
+        <p>Angin dibaca di wilayah i dan bobotnya dihitung ulang untuk tiap jam. Kodenya <code>upwind_weights()</code> di <code>src/whocry/features/spatial.py</code>.</p></details>
+    </article>
+  </div>
+</div></section>
+
+<section class="band papan"><div class="lebar"><div class="peraga" id="c3">
+  <div>
+    <h3><a class="kode" href="#c3">C3</a>Putar anginnya</h3>
+    <p>Garis tebal berarti wilayah itu lebih berpengaruh. Ketuk titik lain di peta untuk mengganti tujuannya.</p>
+    <select id="tujuan" aria-label="Wilayah yang ditebak"></select>
+    <div class="geser"><label for="arah">Angin datang dari <output id="arah-teks"></output></label><input type="range" id="arah" min="0" max="355" step="5" value="225"></div>
+    <div class="pilih" id="cara-tetangga" role="group" aria-label="Cara memilih tetangga"><button type="button" aria-pressed="true" data-c="4">S4: menurut angin</button><button type="button" aria-pressed="false" data-c="2">S2: terdekat saja</button></div>
+  </div>
+  <div><svg class="grafik" id="g-angin" role="img" aria-label="Peta 40 wilayah dan pengaruh tetangga menurut arah angin"></svg><div class="balok" id="daftar-tetangga"></div></div>
+</div></div></section>
+
+<section class="band" id="model"><div class="lebar">
+  <div class="kepala"><h2>Model</h2><p>Dari yang paling sederhana. Yang rumit baru layak dipakai kalau mengalahkan yang sederhana.</p></div>
+  <div class="dua">
+    <article class="topik" id="d1"><h3><a class="kode" href="#d1">D1</a>Pembanding naif</h3>
+      <p>Tebakan tanpa belajar. Model yang tidak mengalahkannya tidak berguna.</p>
+      <ul><li><b>Nilai terakhir:</b> semua jam ke depan sama dengan sekarang. Terkuat untuk 1 jam ke depan.</li><li><b>24 jam lalu:</b> besok jam 10 sama dengan hari ini jam 10. Terkuat untuk suhu dan kelembapan sesudahnya.</li><li><b>Klimatologi:</b> rata-rata wilayah itu di sekitar bulan dan pada jam yang sama. Terkuat untuk hujan setelah 1 jam pertama.</li></ul>
+      <p>Setiap model dibandingkan dengan yang terbaik dari ketiganya, dihitung terpisah untuk tiap variabel dan jarak waktu.</p>
+    </article>
+    <article class="topik" id="d2"><h3><a class="kode" href="#d2">D2</a>Regresi linier</h3>
+      <p>Setiap angka keluaran adalah jumlah berbobot dari semua masukan.</p>
+      <p>Masukannya 24 jam × 39 ciri = 936 angka. Tiap keluaran punya 936 bobot dan satu tetapan. Untuk 96 keluaran jumlahnya 89.952.</p>
+      <p>Cara ini kuat untuk hubungan yang lurus dan tidak mudah menghafal. Kelemahannya, ia tidak bisa menyatakan syarat, misalnya "kalau lembap <em>dan</em> angin dari selatan, hujan naik".</p>
+    </article>
+  </div>
+</div></section>
+
+<section class="band papan"><div class="lebar">
+  <div class="peraga" id="d3">
+    <div>
+      <h3><a class="kode" href="#d3">D3</a>LSTM dan GRU: memori yang berpintu</h3>
+      <p>Keduanya membaca 24 jam satu per satu dan menyimpan ringkasan di memori berisi 128 angka. Gerbang mengatur berapa banyak isi lama dipertahankan. Peraga ini menunjukkan satu angka memori saja.</p>
+      <div class="pilih" id="cara-gerbang" role="group" aria-label="Cara gerbang bekerja"><button type="button" aria-pressed="true" data-c="0">Gerbang tetap, atur sendiri</button><button type="button" aria-pressed="false" data-c="1">Gerbang membaca hujan</button></div>
+      <div class="geser" id="z-kotak"><label for="z">Isi lama yang disimpan (z) <output id="z-teks"></output></label><input type="range" id="z" min="0" max="99" value="80"></div>
+      <p id="z-arti" aria-live="polite"></p>
+    </div>
+    <div><svg class="grafik" id="g-gerbang" role="img" aria-label="Masukan dan isi memori selama 48 jam"></svg>
+      <p class="kecil">Data nyata Kota Semarang, 3–5 Desember 2024. Pada GRU sungguhan, z dihitung ulang tiap jam untuk tiap angka memori, dan cara membukanya dipelajari sendiri saat latihan. GRU punya dua gerbang. LSTM punya tiga gerbang dan satu memori tambahan.</p></div>
+  </div>
+  <div class="peraga" id="d4">
+    <div>
+      <h3><a class="kode" href="#d4">D4</a>XGBoost: banyak pohon kecil</h3>
+      <p>Satu pohon berisi pertanyaan ya/tidak, misalnya "suhu kemarin di atas 28 °C?". Pohon berikutnya belajar dari sisa kesalahan pohon sebelumnya. Tebakannya adalah jumlah semua pohon.</p>
+      <div class="geser"><label for="pohon">Jumlah pohon <output id="pohon-teks"></output></label><input type="range" id="pohon" min="0" max="150" value="5"></div>
+      <p id="pohon-arti" aria-live="polite"></p>
+    </div>
+    <div>
+      <svg class="grafik" id="g-pohon" role="img" aria-label="Titik suhu kemarin dan hari ini beserta garis tebakan pohon"></svg>
+      <svg class="grafik" id="g-pohon2" role="img" aria-label="Galat latih dan galat cek menurut jumlah pohon"></svg>
+      <p class="kecil">Contoh kecil dengan satu masukan, suhu Kota Semarang, dihitung langsung di halaman ini. Yang dipakai di penelitian punya 131 masukan: 96 nilai sasaran selama 24 jam terakhir dan 35 ciri lain pada jam terakhir. Satu XGBoost hanya mengeluarkan satu angka, jadi dibutuhkan 96 model. Pada pelatihan penuh isinya 30.476 pohon: sekitar 1.100 per model untuk 1 jam ke depan, tetapi hanya 116 untuk 24 jam ke depan.</p></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="lebar"><div class="dua">
+    <article class="topik" id="d5"><h3><a class="kode" href="#d5">D5</a>Metode lain yang saya coba</h3>
+      <p>Semuanya diambil dari artikel di daftar pustaka dan diadu dulu pada data sampel. Yang diteruskan ke uji penuh TCN dan SARIMA.</p>
+      <table class="stack"><thead><tr><th>Metode</th><th>Idenya</th><th>Galat vs naif, data sampel</th></tr></thead><tbody>
+        <tr><td>SARIMA</td><td>Statistik klasik dengan pola berulang 24 jam, dicocokkan ulang tiap bulan di 4 wilayah</td><td>−10,1%</td></tr>
+        <tr><td>NLinear, DLinear</td><td>Regresi linier yang hanya melihat riwayat satu variabel</td><td>−8,8%, −7,2%</td></tr>
+        <tr><td>TCN</td><td>Penyaring yang hanya melihat ke belakang, dengan jangkauan melebar 1, 2, 4, lalu 8 jam</td><td>−7,9%</td></tr>
+        <tr><td>GNN arah angin</td><td>Wilayah jadi titik, angin jadi garis yang menghubungkan titik-titiknya</td><td>−5,9%</td></tr>
+        <tr><td>CNN-GRU, CNN-LSTM</td><td>Masukan disaring dulu sebelum masuk GRU atau LSTM</td><td>−5,7%, −4,3%</td></tr>
+        <tr><td>Transformer</td><td>Tiap jam memilih sendiri jam lain mana yang perlu diperhatikan</td><td>−5,6%</td></tr>
+        <tr><td>LSTM seq2seq</td><td>Menebak jam demi jam, tiap tebakan jadi masukan tebakan berikutnya</td><td>+0,6%</td></tr></tbody></table>
+    </article>
+    <article class="topik" id="d6"><h3><a class="kode" href="#d6">D6</a>Rumus GRU dan jumlah bobotnya</h3>
+      <p>Empat rumus ini dihitung sekali untuk tiap jam masukan, jadi 24 kali dalam satu tebakan.</p>
+      <dl class="rumus"><dt>Gerbang pembaruan</dt><dd>z = σ(Wz·x + Uz·h′ + bz)</dd><dt>Gerbang reset</dt><dd>r = σ(Wr·x + Ur·h′ + br)</dd><dt>Calon isi baru</dt><dd>n = tanh(Wn·x + r ⊙ (Un·h′) + bn)</dd><dt>Memori</dt><dd>h = (1 − z) ⊙ n + z ⊙ h′</dd></dl>
+      <p>x adalah ciri jam ini, h′ memori jam sebelumnya, σ fungsi yang hasilnya antara 0 dan 1, dan ⊙ perkalian angka demi angka. Di sebagian buku peran z dibalik. Rumus di sini mengikuti PyTorch, yang dipakai proyek ini.</p>
+      <p>Dengan 39 ciri dan 128 angka memori: 3 × (128 × 39 + 128 × 128 + 2 × 128) = 64.896 bobot. Lapisan akhir 128 × 96 + 96 = 12.384. Jumlahnya <b>77.280</b>. LSTM dengan ukuran sama punya 98.912.</p>
+    </article>
+  </div></div></section>
+
+<section class="band" id="latihan" style="padding-top:0"><div class="lebar">
+  <div class="kepala"><h2>Latihan</h2><p>Melatih berarti mencari bobot yang membuat tebakan paling dekat dengan jawaban.</p></div>
+  <div class="dua">
+    <article class="topik" id="e1"><h3><a class="kode" href="#e1">E1</a>Satu langkah latihan</h3>
+      <p>Model menebak, kesalahannya diukur, lalu semua bobot digeser sedikit ke arah yang mengurangi kesalahan.</p>
+      <ol><li>Ambil 1.024 contoh acak (satu <em>batch</em>).</li><li>Hitung 96 tebakan untuk tiap contoh.</li><li>Ukur kesalahannya dengan MSE, rata-rata dari selisih kuadrat.</li><li>Hitung gradien: untuk tiap bobot, ke mana harus bergeser supaya MSE turun.</li><li>Geser semua bobot dengan pengatur AdamW, laju belajar 0,001.</li></ol>
+      <p>Langkah ini diulang sampai 1 juta contoh terpakai. Itu satu <em>epoch</em>. Pelatihan penuh memakai paling banyak 30 epoch.</p>
+    </article>
+    <article class="topik" id="e2"><h3><a class="kode" href="#e2">E2</a>Mengapa dilatih beberapa kali</h3>
+      <p>Bobot awalnya angka acak, jadi dua latihan yang sama menghasilkan model yang sedikit berbeda.</p>
+      <p>Karena itu tiap model dilatih ulang dengan angka awal (<em>seed</em>) lain: 2 kali saat seleksi dan 3 kali saat pelatihan penuh (XGBoost 2 kali). Yang dilaporkan rata-ratanya. Kalau beda dua model lebih kecil daripada beda antarseed, jangan sebut salah satunya menang.</p>
+      <p>Contohnya GRU dan TCN di G1. Selisihnya 0,4 poin, sedangkan beda antarseed-nya 0,5 poin. Dua seed XGBoost hanya berbeda 0,02 poin.</p>
+    </article>
+    <article class="topik" id="e3"><h3><a class="kode" href="#e3">E3</a>Setelan yang terpilih</h3>
+      <p>Setelan dipilih dari galat validasi, tidak pernah dari data uji.</p>
+      <ul><li><b>GRU dan LSTM (penuh):</b> 12 kombinasi acak dicoba. Terpilih 1 lapis, 128 angka memori, tanpa dropout, laju belajar 0,001.</li><li><b>XGBoost:</b> kedalaman 4, 6, dan 8 dicoba. Pada data sampel terpilih 4, pada data penuh terpilih 6. Setelan lainnya: tiap pohon dikali 0,1, paling banyak 2.000 pohon, tiap pohon memakai 80% contoh dan 50% kolom.</li><li><b>Metode lain:</b> 2–3 setelan, lalu diulang dengan dua seed.</li></ul>
+    </article>
+    <article class="topik" id="e4"><h3><a class="kode" href="#e4">E4</a>Menahan model supaya tidak menghafal</h3>
+      <p>Menghafal (<em>overfitting</em>) berarti bagus di data latih, jelek di data baru.</p>
+      <ul><li><b>Berhenti dini:</b> latihan dihentikan setelah 5 epoch tanpa perbaikan, dan bobot terbaik yang dipakai (E5).</li><li><b>Weight decay:</b> bobot yang membesar tanpa manfaat ditarik kembali ke nol.</li><li><b>Pemotongan gradien:</b> satu contoh aneh tidak boleh menggeser bobot terlalu jauh.</li><li><b>Pohon yang tidak terlalu dalam:</b> pada data penuh, kedalaman 6 sedikit lebih baik daripada 8.</li><li><b>Data lebih banyak:</b> dengan contoh yang sedikit, pohon yang lebih dangkal (4) justru lebih aman.</li></ul>
+    </article>
+  </div>
+</div></section>
+
+<section class="band papan"><div class="lebar"><div class="peraga" id="e5">
+  <div>
+    <h3><a class="kode" href="#e5">E5</a>Kapan latihan harus berhenti</h3>
+    <p>Saya melatih GRU pada data sampel dan sengaja tidak menghentikannya. Galat latih turun terus. Galat validasi terendah di epoch ke-4, lalu naik lagi.</p>
+    <p>Sesudah epoch ke-4 model menghafal contoh latihnya. Bobot epoch ke-4 yang disimpan.</p>
+    <p class="kecil">Pada pelatihan penuh, satu epoch berisi 1 juta contoh, jadi GRU S4 sudah terbaik di epoch ke-2 sampai ke-4.</p>
+  </div>
+  <div><svg class="grafik" id="g-latih" role="img" aria-label="Galat latih dan validasi GRU selama 24 epoch"></svg></div>
+</div></div></section>
+
+<section class="band" id="penilaian"><div class="lebar">
+  <div class="kepala"><h2>Penilaian</h2><p>Angka hasil hanya berarti kalau kamu tahu cara menghitungnya.</p></div>
+  <div class="dua">
+    <article class="topik" id="f1"><h3><a class="kode" href="#f1">F1</a>MAE dan RMSE</h3>
+      <p>MAE adalah rata-rata besarnya selisih. RMSE mirip, tetapi kesalahan besar dihukum lebih berat.</p>
+      <p>Contoh: tebakanmu meleset 1, 1, 1, dan 5 derajat. MAE = 8 ÷ 4 = 2. RMSE = √((1 + 1 + 1 + 25) ÷ 4) = 2,65. Kalau RMSE jauh di atas MAE, ada beberapa tebakan yang melesetnya parah.</p>
+    </article>
+    <article class="topik" id="f2"><h3><a class="kode" href="#f2">F2</a>Skor "galat 17,7% lebih kecil"</h3>
+      <p>Artinya galat model 17,7% lebih kecil daripada pembanding naif terbaik.</p>
+      <p>Derajat, persen, dan milimeter tidak bisa dirata-rata langsung. Jadi MAE model dibagi MAE pembanding naif, di 16 sel: 4 variabel × 4 jarak waktu (1, 2–6, 7–12, dan 13–24 jam). Hasilnya dirata-rata. Nilai −17,7% berarti rata-rata perbandingannya 0,82.</p>
+    </article>
+  </div>
+</div></section>
+
+<section class="band papan"><div class="lebar">
+  <div class="peraga" id="f3">
+    <div>
+      <h3><a class="kode" href="#f3">F3</a>Hujan dinilai dengan ya atau tidak</h3>
+      <p>Hujan berarti sedikitnya 1 mm dalam satu jam. Kapan tebakan model dianggap berkata "hujan"? Geser ambangnya dan lihat akibatnya.</p>
+      <div class="pilih" id="model-hujan" role="group" aria-label="Model"><button type="button" aria-pressed="true" data-c="xgb">XGBoost</button><button type="button" aria-pressed="false" data-c="gru">GRU</button><button type="button" aria-pressed="false" data-c="kemarin">24 jam lalu</button></div>
+      <div class="geser"><label for="ambang">Dianggap hujan mulai <output id="ambang-teks"></output></label><input type="range" id="ambang" min="0" max="39" value="19"></div>
+      <p id="ambang-arti" aria-live="polite"></p>
+    </div>
+    <div>
+      <div class="angka" id="angka-hujan"></div>
+      <div class="pecah" id="pecah-hujan"></div>
+      <svg class="grafik" id="g-csi" role="img" aria-label="Nilai CSI menurut ambang"></svg>
+      <p class="kecil">16.520.640 jam-tebakan pada 2025–2026. Di laporan, ambangnya dipilih dulu pada data 2024 (0,45 mm untuk XGBoost), baru dinilai di sini: 48% tertangkap dan 69% salah. Model cenderung menebak angka tengah yang aman karena dilatih dengan MSE, jadi tebakannya jarang mencapai 1 mm walaupun hujannya memang datang.</p>
+    </div>
+  </div>
+  <div class="peraga" id="f4">
+    <div>
+      <h3><a class="kode" href="#f4">F4</a>Nyata atau kebetulan?</h3>
+      <p>Satu batang adalah satu hari. Batang ke bawah berarti model pertama lebih akurat hari itu. Tambah harinya sedikit demi sedikit.</p>
+      <div class="pilih" id="pasangan" role="group" aria-label="Pasangan model"></div>
+      <div class="geser"><label for="hari">Hari yang dinilai <output id="hari-teks"></output></label><input type="range" id="hari" min="10" max="718" value="60"></div>
+    </div>
+    <div><svg class="grafik" id="g-dm" role="img" aria-label="Selisih galat harian dua model sepanjang masa uji 2025–2026"></svg><p id="dm-arti" class="baca" aria-live="polite"></p>
+      <p class="kecil">Satuannya poin: 1 poin sama dengan 1% dari galat pembanding naif. Jumlah hari harus ditetapkan sebelum menguji. Berhenti tepat saat p kebetulan kecil termasuk kecurangan. Uji ini juga tidak menghitung beda antarseed (E2), jadi lihat keduanya.</p></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="lebar"><div class="dua">
+    <article class="topik" id="f5"><h3><a class="kode" href="#f5">F5</a>Aturan ditulis sebelum melihat hasil</h3>
+      <p>Aturan menilai saya tetapkan dulu, supaya tidak ada metode kesukaan yang dibela belakangan.</p>
+      <p><b>Uji penuh:</b> lima pertanyaan dan cara menjawabnya ditulis di <code>reports/uji_penuh_rancangan.md</code> sebelum data 2025–2026 diunduh. Model disebut terbaik hanya kalau skornya terendah dan selisihnya dengan peringkat kedua nyata.</p>
+      <p><b>Seleksi:</b> sebuah model lolos kalau selisihnya paling jauh 2% dari yang terbaik, atau paling akurat di salah satu sel dengan selisih minimal 1%. Strategi pelatihan ulang lolos kalau terbukti lebih baik dan tidak ada strategi lain yang sekaligus lebih akurat dan lebih murah.</p>
+    </article>
+    <article class="topik" id="f6"><h3><a class="kode" href="#f6">F6</a>Rumus uji Diebold–Mariano</h3>
+      <p>Uji ini menjawab: apakah selisih dua model lebih besar daripada goyangan hariannya?</p>
+      <p>Untuk tiap hari dihitung d = galat A − galat B. Statistiknya rata-rata d dibagi simpangan baku rata-rata itu, dengan koreksi karena hari yang berurutan saling mirip. Nilai negatif berarti A lebih akurat. Kalau p di bawah 0,05, selisihnya dianggap nyata.</p>
+      <p>Menguji banyak pasangan sekaligus menghasilkan beberapa "nyata" yang kebetulan. Prosedur Benjamini–Hochberg (FDR 5%) menekan jumlahnya.</p>
+    </article>
+  </div></div></section>
+
+<section class="band papan" id="hasil"><div class="lebar">
+  <div class="kepala"><h2>Hasil akhir</h2><p>Model dilatih dengan data 2017–2023, lalu dinilai pada 688.360 prakiraan dari 2025–2026. XGBoost paling akurat.</p></div>
+  <div class="peraga" id="g1">
+    <div>
+      <h3><a class="kode" href="#g1">G1</a>Peringkat model, menurut musim</h3>
+      <p>Batang lebih panjang berarti galatnya lebih kecil daripada pembanding naif terbaik.</p>
+      <div class="pilih" id="musim" role="group" aria-label="Musim"></div>
+      <p id="musim-arti" aria-live="polite"></p>
+      <p class="kecil">SARIMA dinilai terpisah di 4 wilayah: 10,1% lebih kecil. Pada baris yang sama XGBoost 17,0%, GRU 12,5%, dan regresi linier 10,9%.</p>
+    </div>
+    <div class="balok" id="peringkat"></div>
+  </div>
+  <div class="peraga" id="g2">
+    <div>
+      <h3><a class="kode" href="#g2">G2</a>Makin jauh, makin sulit</h3>
+      <p>Keunggulan XGBoost atas GRU terbesar di jam-jam pertama. Setelah setengah hari jaraknya tinggal tipis, dan untuk hujan hampir tidak ada.</p>
+      <p>Untuk awan 1 jam ke depan, belum ada model yang mengalahkan cara paling sederhana: menyalin nilai terakhir.</p>
+      <div class="pilih" id="ubahan-jarak" role="group" aria-label="Variabel cuaca"></div>
+      <p class="baca" id="baca-jarak" aria-live="polite"></p>
+    </div>
+    <div><p class="legenda" id="legenda-jarak"></p><svg class="grafik" id="g-jarak" role="img" aria-label="Rata-rata meleset menurut jam ke depan untuk XGBoost, GRU, regresi linier, dan pembanding naif terbaik"></svg></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="lebar"><div class="dua">
+  <article class="topik" id="g3"><h3><a class="kode" href="#g3">G3</a>Jawaban lima pertanyaan penelitian</h3>
+    <p>Kelima pertanyaan ini ditulis sebelum hasilnya terlihat (F5).</p>
+    <ol><li><b>Model terakurat:</b> XGBoost, galatnya 17,7% lebih kecil daripada pembanding naif terbaik. Selisihnya dengan semua model lain nyata; dengan GRU 4,9%.</li><li><b>Cuaca tetangga:</b> membantu ketiga model yang diuji (C2).</li><li><b>Pelatihan ulang:</b> menurunkan galat GRU 1,4% dengan R4 tiap minggu, atau 1,2% dengan R2R tiap 4 minggu (H3).</li><li><b>Merata:</b> XGBoost paling akurat di ke-40 wilayah, ke-24 bulan, dan ke-24 jam terbit.</li><li><b>Hujan:</b> 48% jam hujan tertangkap, tetapi 69% tebakan hujannya salah (F3).</li></ol>
+    <p>Dalam satuan asli, rata-rata XGBoost meleset 0,66 °C, 4,2 poin kelembapan, 19,4 poin awan, dan 0,30 mm hujan per jam.</p>
+    <p class="hati">Empat model di bawah XGBoost berdekatan. Jangan menulis "GRU mengalahkan TCN", karena selisihnya lebih kecil daripada beda antarseed (E2).</p>
+  </article>
+  <article class="topik" id="g4"><h3><a class="kode" href="#g4">G4</a>Yang boleh dan jangan kamu tulis</h3>
+    <p>Bab 4 sudah bisa ditulis. Bahannya <code>reports/uji_penuh.md</code> dan <code>reports/seleksi_metode.md</code>.</p>
+    <ul><li><b>Boleh:</b> "XGBoost paling akurat di antara model yang diuji", "cuaca tetangga di arah angin menurunkan galat", "pelatihan ulang menurunkan galat GRU sekitar 1%", "keunggulannya ada di semua musim dan wilayah", dan "rata-rata WhoCry dan ECMWF lebih akurat daripada masing-masing" (G7).</li><li><b>Jangan:</b> "GRU model terbaik", "bisa menebak hujan deras", "lebih akurat daripada ECMWF" (G7), dan "lebih akurat daripada BMKG". Yang terakhir baru diperiksa di dua bandara (B6).</li><li><b>Selalu sebut batasnya:</b> jawabannya data IFS (B1), masukannya data final (I2), dan IFS-nya berubah di tengah masa uji (G5).</li></ul>
+  </article>
+  <article class="topik" id="g5"><h3><a class="kode" href="#g5">G5</a>Sumber datanya berubah di tengah masa uji</h3>
+    <p>Pada 12 Mei 2026 ECMWF memperbarui IFS ke siklus 50r1, termasuk cara menghitung awan dan konveksi.</p>
+    <table><thead><tr><th>Juni–September</th><th>2019</th><th>2023</th><th>2026</th></tr></thead><tbody>
+      <tr><td>Hujan (mm/hari)</td><td>0,5</td><td>1,2</td><td>0,7</td></tr><tr><td>Radiasi (W/m²)</td><td>242</td><td>238</td><td>245</td></tr><tr><td>Awan (%)</td><td>54</td><td>55</td><td>40</td></tr><tr><td>Awan tinggi (%)</td><td>41</td><td>40</td><td>26</td></tr></tbody></table>
+    <p>Hujan dan radiasinya mirip kemarau kering lain, tetapi awannya paling sedikit dalam sepuluh tahun. El Niño kuat terjadi bersamaan, jadi penyebabnya belum bisa dipastikan.</p>
+    <p>Pada 12 Mei – 19 Desember 2025, R4 hanya menurunkan galat GRU 0,4%. Pada tanggal yang sama di 2026, 1,9%. Ini sejalan dengan alasan melatih ulang, yaitu supaya model mengikuti data yang bergeser.</p>
+    <p class="kecil">Sumber: <a href="https://www.ecmwf.int/sites/default/files/elibrary/092026/81748-evaluation-of-ecmwf-forecasts.pdf">Haiden dkk. (2026)</a> dan <a href="https://doi.org/10.21957/ea40-q144">Polichtchouk dkk. (2025)</a>. Keduanya sudah ada di <code>referensi/referensi.bib</code>.</p>
+  </article>
+  <article class="topik" id="g6"><h3><a class="kode" href="#g6">G6</a>Mengapa seleksi dan uji penuh berbeda</h3>
+    <p>Jaringan saraf butuh data banyak. Pada data sampel mereka kalah dari regresi linier, pada data penuh menyusul.</p>
+    <table><thead><tr><th>Model</th><th>Sampel, 2024</th><th>Penuh, 2025–2026</th></tr></thead><tbody>
+      <tr><td>XGBoost</td><td>−15,2%</td><td>−17,7%</td></tr><tr><td>GRU</td><td>−6,2%</td><td>−13,5%</td></tr><tr><td>TCN</td><td>−7,9%</td><td>−13,1%</td></tr><tr><td>LSTM</td><td>−1,8%</td><td>−12,3%</td></tr><tr><td>Regresi linier</td><td>−10,3%</td><td>−12,0%</td></tr></tbody></table>
+    <p>Data sampel hanya sekitar sepersepuluh data penuh. Tahun ujinya juga berbeda, jadi bandingkan urutannya, jangan angkanya.</p>
+    <p class="kecil">Angka 18,3% untuk GRU di <code>reports/dm_tests.csv</code> memakai cara hitung lain: hanya jam ke-1, 3, 6, dan 24. Jangan dicampur dengan 13,5%.</p>
+  </article>
+  <article class="topik" id="g7"><h3><a class="kode" href="#g7">G7</a>Lawan prakiraan ECMWF sendiri</h3>
+    <p>WhoCry belajar dari data ECMWF, padahal prakiraan ECMWF bisa diunduh gratis. Penguji hampir pasti bertanya: untuk apa ada WhoCry?</p>
+    <p>Saya bandingkan keduanya pada 62.640 prakiraan dengan waktu terbit yang sama. Masukan WhoCry dibuat seperti saat berjalan, yaitu hanya data yang sudah ada pada jam itu (I2). Karena itu skor XGBoost di sini −9,8%, bukan −17,7% seperti di G1.</p>
+    <table><thead><tr><th>Skor (F2)</th><th>MAE</th><th>RMSE</th></tr></thead><tbody>
+      <tr><td>Rata-rata XGBoost dan ECMWF</td><td>−19,7%</td><td>−20,6%</td></tr><tr><td>Prakiraan ECMWF</td><td>−15,2%</td><td>−10,3%</td></tr><tr><td>XGBoost</td><td>−9,8%</td><td>−12,7%</td></tr><tr><td>GRU</td><td>−7,0%</td><td>−11,1%</td></tr></tbody></table>
+    <p>Kedua ukuran berlawanan. ECMWF lebih sering hampir tepat, tetapi kalau meleset, melesetnya jauh, dan RMSE menghukum itu lebih berat (F1). Jadi XGBoost sendirian tidak bisa disebut menang atau kalah.</p>
+    <p>Yang menang adalah rata-rata keduanya, karena kesalahan mereka hanya setengah mirip (korelasi 0,51–0,65). Saat dirata-rata, sebagian kesalahan itu saling menghapus.</p>
+    <p class="kecil">Per variabel: XGBoost lebih baik untuk hujan, ECMWF lebih baik untuk suhu dan kelembapan sesudah jam pertama. Rinciannya di <code>reports/uji_lanjutan.md</code>.</p>
+  </article>
+  <article class="topik" id="g8"><h3><a class="kode" href="#g8">G8</a>Dinilai dengan alat ukur</h3>
+    <p>Kalau jawabannya data ECMWF, prakiraan ECMWF bermain di kandang sendiri. Jadi semuanya saya nilai lagi dengan alat ukur di dua bandara.</p>
+    <table><thead><tr><th>Rata-rata meleset</th><th>XGBoost</th><th>GRU</th><th>Sama seperti kemarin</th></tr></thead><tbody>
+      <tr><td>Semarang, suhu (°C)</td><td>0,99</td><td>1,04</td><td>1,10</td></tr><tr><td>Semarang, kelembapan (poin)</td><td>6,22</td><td>6,26</td><td>7,23</td></tr><tr><td>YIA, suhu (°C)</td><td>0,79</td><td>0,82</td><td>0,85</td></tr><tr><td>YIA, kelembapan (poin)</td><td>4,25</td><td>4,47</td><td>4,31</td></tr></tbody></table>
+    <p>XGBoost nomor satu dari lima model di keempat baris. Jadi memilih model dengan data ECMWF, seperti di G1, bisa dipertanggungjawabkan.</p>
+    <p>Dibanding prakiraan ECMWF, XGBoost lebih baik untuk kelembapan dan kurang lebih setara untuk suhu. Rata-rata keduanya 5–10% lebih akurat daripada ECMWF.</p>
+    <p class="kecil">Satu titik alat ukur berbeda tetap dari kotak 9 km, jadi semua tebakan dikoreksi dulu dengan selisih rata-rata 14 hari terakhir. Tanpa koreksi, XGBoost pun kalah dari "sama seperti kemarin" untuk suhu. Kedua bandara ada di dataran rendah, jadi hasil ini tidak mewakili pegunungan.</p>
+  </article>
+</div></div></section>
+
+<section class="band" id="ulang" style="padding-top:0"><div class="lebar">
+  <div class="kepala"><h2>Pelatihan ulang</h2><p>Model yang dibiarkan bisa tertinggal, karena cuaca tiap tahun berbeda dan sumber datanya pun bisa berubah (G5). Rata-rata tutupan awan 69% pada 2019, tetapi 86% pada 2022.</p></div>
+  <div class="dua">
+    <article class="topik" id="h1"><h3><a class="kode" href="#h1">H1</a>Strategi yang dibandingkan</h3>
+      <p>Bedanya ada pada data yang dipakai dan kapan modelnya diganti.</p>
+      <table class="stack"><thead><tr><th>Kode</th><th>Cara memperbarui</th></tr></thead><tbody>
+        <tr><td>R0</td><td>Tidak pernah. Ini patokannya.</td></tr><tr><td>R1</td><td>Dilatih lagi dari nol</td></tr><tr><td>R2</td><td>Model lama dilanjutkan dengan 8 minggu terakhir saja</td></tr><tr><td>R3</td><td>Seperti R2, tetapi hanya kalau galatnya naik lebih dari 10%</td></tr><tr><td>R2R</td><td>8 minggu terakhir dicampur data lama acak dengan jumlah sama</td></tr><tr><td>R4</td><td>Seperti R2R, tetapi model baru hanya dipakai kalau lolos ujian</td></tr><tr><td>ONLINE</td><td>Satu langkah kecil setiap hari dari data hari itu</td></tr><tr><td>Lainnya</td><td>EWC menjaga bobot penting. DRIFT dan COST menunggu tanda galat naik. ENS menggabungkan model lama dan baru.</td></tr></tbody></table>
+      <p>Yang diuji lagi dengan data penuh: R0, R1 dengan jendela setahun, R2R, R4, ONLINE, dan kontrol.</p>
+    </article>
+    <article class="topik" id="h2"><h3><a class="kode" href="#h2">H2</a>Mengapa data lama harus ikut</h3>
+      <p>Kalau hanya belajar dari 8 minggu terakhir, model lupa musim lainnya. Gejala ini disebut <em>catastrophic forgetting</em>.</p>
+      <p>Buktinya dari data sampel: R2 tiap minggu hampir tidak membantu (0,2%, tidak nyata), sedangkan R2R dengan jumlah latihan yang sama membaik 3,6%.</p>
+      <p>Saya juga menjalankan kontrol: jumlah latihan sama, tetapi isinya data lama saja. Pada data penuh kontrol pun membaik 0,4%. Jadi sekitar sepertiga manfaat R4 sebenarnya datang dari latihan tambahan, tidak dari data baru.</p>
+      <p>Tiap minggu model menebak dulu dan nilainya dicatat. Sesudah itu baru model diperbarui, hanya dengan data yang jawabannya sudah diketahui. Cara menguji ini disebut <em>walk-forward</em>.</p>
+    </article>
+  </div>
+</div></section>
+
+<section class="band papan"><div class="lebar">
+  <div class="peraga" id="h3">
+    <div>
+      <h3><a class="kode" href="#h3">H3</a>Hasil dan biayanya</h3>
+      <p>Batang menunjukkan berapa persen galat berubah dibanding model yang tidak pernah dilatih ulang. Angka di kanan adalah biayanya, dalam juta contoh yang dilatih selama dua tahun.</p>
+      <p>R4 tiap minggu perbaikannya paling besar dan paling aman, karena model baru yang lebih buruk ditolak. R2R tiap 4 minggu hampir menyamainya (selisihnya tidak nyata), dengan biaya kurang dari sepertiganya. Memperbarui lebih sering tanpa gerbang lebih mahal, tetapi tidak lebih baik.</p>
+      <p>Melatih dari nol dengan setahun terakhir justru memperburuk. Setahun data tidak menggantikan tujuh tahun. Jatah latihannya dibatasi 600 ribu contoh tiap kali, jadi hasil dengan jatah lebih besar belum diketahui.</p>
+      <p>Memilih model lebih menentukan. XGBoost yang tidak pernah dilatih ulang masih 1,2% lebih akurat daripada GRU dengan R4.</p>
+      <p class="kecil">GRU S4, simulasi 103 minggu pada 2025–2026, rata-rata 3 seed. Tulisan redup berarti selisihnya tidak nyata. Pada data sampel manfaatnya tampak lebih besar (R2R tiap minggu 3,6%), karena model awalnya lebih lemah.</p>
+    </div>
+    <div class="balok" id="strategi"></div>
+  </div>
+  <div class="peraga" id="h4">
+    <div>
+      <h3><a class="kode" href="#h4">H4</a>Gerbang R4 di sistem yang berjalan</h3>
+      <p>Kira-kira seminggu sekali, model baru diadu dengan model lama pada minggu terakhir yang tidak ikut dilatih. Model baru hanya dipakai kalau sedikitnya 1% lebih baik.</p>
+      <p id="gerbang-arti"></p>
+    </div>
+    <div><svg class="grafik" id="g-gerbang4" role="img" aria-label="Perbaikan model baru pada tiap pelatihan ulang dan batas 1 persen"></svg></div>
+  </div>
+  <div class="peraga" id="h5">
+    <div>
+      <h3><a class="kode" href="#h5">H5</a>Pelatihan ulang XGBoost</h3>
+      <p>H3 hanya menguji GRU, padahal model terbaiknya XGBoost. Jadi XGBoost saya latih dari awal pada delapan tanggal, tiap kali dengan semua data yang sudah ada saat itu. Batang menunjukkan berapa persen galatnya turun dibanding model uji akhir, yang hanya melihat data 2017–2023.</p>
+      <p>Manfaatnya nyata, tetapi kecil: 1,0% kalau diperbarui tiap 3 bulan. Separuhnya sudah didapat hanya dengan menambahkan data 2024, tanpa pembaruan apa pun sesudahnya.</p>
+      <p>Menurut aturan yang ditulis sebelum hasilnya terlihat, jadwal yang disarankan tiap 3 bulan. Setahun sekali kalah 0,2%, tetapi pembaruannya jauh lebih jarang. Satu pembaruan lengkap memakan sekitar 5–6,5 jam di laptop.</p>
+      <p>Yang membaik kelembapan (1,9%) dan suhu (1,7%). Awan tidak. Sejak IFS diperbarui (K8), tebakan awan sekitar 4 poin terlalu tinggi, dan menambahkan data beberapa bulan sesudahnya belum memperbaikinya.</p>
+      <p class="kecil">XGBoost S4, 7 jam ke depan, seluruh 2025–2026. Semua selisih nyata. Model yang sama dengan bilangan acak lain hanya berbeda 0,02%, jadi angka ini bukan kebetulan. Rinciannya di <code>reports/uji_lanjutan.md</code> bagian 3.</p>
+    </div>
+    <div class="balok" id="ulang-xgb"></div>
+  </div>
+</div></section>
+
+<section class="band" id="sistem"><div class="lebar">
+  <div class="kepala"><h2>Sistem yang berjalan sendiri</h2><p>Prediksi dijadwalkan di GitHub Actions, layanan yang menjalankan program secara terjadwal tanpa server sendiri.</p></div>
+  <div class="dua">
+    <article class="topik" id="i1"><h3><a class="kode" href="#i1">I1</a>Jadwalnya</h3>
+      <p>Jadwalnya tiap jam, tetapi GitHub sering melewatkannya. Prediksi hanya terbit di 306 dari 1.911 jam (16%).</p>
+      <table class="stack"><thead><tr><th>Pekerjaan</th><th>Waktu</th><th>Keadaan</th></tr></thead><tbody>
+        <tr><td>Prediksi</td><td>menit ke-7, 27, 47 tiap jam</td><td>berjalan, sering terlewat</td></tr><tr><td>Pengumpul BMKG</td><td>menit ke-17 tiap jam</td><td>berhenti sejak 11 Desember (K1)</td></tr><tr><td>Pelatihan ulang R4</td><td>02.41 WIB, bila sudah 6 hari</td><td>berjalan</td></tr><tr><td>Penghitung akurasi</td><td>03.23 WIB</td><td>buatan saya, belum dipasang</td></tr></tbody></table>
+      <p>Untuk aplikasi, jadwalnya direncanakan dipicu dari luar GitHub. Versi Android tidak terpengaruh karena menghitung sendiri.</p>
+    </article>
+    <article class="topik" id="i2"><h3><a class="kode" href="#i2">I2</a>Data saat berjalan belum final</h3>
+      <p>Jam-jam terakhir yang dibaca model masih berupa perkiraan sementara. Nilai finalnya baru keluar beberapa jam kemudian.</p>
+      <p>Saya ambil 253 waktu terbit yang tersimpan (13 Oktober sampai 23 Desember 2026), lalu menghitung ulang prediksinya dengan data final. Dibanding prediksi ulang itu, galat suhu yang benar-benar terbit lebih besar:</p>
+      <div class="balok" id="live"></div>
+      <p>Pada uji yang lebih besar (G7), galat keempat variabel rata-rata naik 9,5% untuk XGBoost dan 7,3% untuk GRU. Jadi skor di G1 lebih bagus daripada kenyataan di lapangan, terutama untuk 1 jam ke depan. Sebutkan ini di pembahasan.</p>
+      <p class="kecil">Angka ini sudah dibersihkan dari perubahan aturan suhu Open-Meteo (K7). Sebelum dibersihkan, angka 1 jam terbaca 40,8%.</p>
+    </article>
+  </div>
+</div></section>
+
+<section class="band" id="aplikasi" style="padding-top:0"><div class="lebar">
+  <div class="kepala"><h2>Aplikasi</h2><p>Penerapan model untuk warga: web yang bisa dipasang di HP dan aplikasi Android.</p></div>
+  <div class="dua">
+    <article class="topik" id="j1"><h3><a class="kode" href="#j1">J1</a>Modelnya dihitung di HP</h3>
+      <p>Versi Android membawa bobot GRU sendiri, jadi tidak butuh server.</p>
+      <p>77.280 bobot hanya 309 KB. Rumus GRU, ciri S4, dan normalisasinya saya tulis ulang dalam JavaScript, lalu dicocokkan dengan program Python di 40 wilayah. Selisih terbesarnya 0,01.</p>
+      <p>Cuaca 40 wilayah harus diunduh semuanya, karena S4 perlu cuaca tetangga.</p>
+    </article>
+    <article class="topik" id="j2"><h3><a class="kode" href="#j2">J2</a>Mencari wilayah dari GPS</h3>
+      <p>GPS tidak memberi satu titik, tetapi lingkaran tempat kamu kemungkinan berada.</p>
+      <p>Aplikasi menyebar 64 titik uji di lingkaran itu, setelah jari-jarinya diperbesar 1,6 kali supaya mencakup 95% kemungkinan. Kalau hampir semua titik jatuh di satu wilayah, wilayah itu dipakai. Kalau terbagi, aplikasi bertanya. Perhitungannya di HP, dan posisinya tidak dikirim ke mana pun.</p>
+    </article>
+    <article class="topik" id="j3"><h3><a class="kode" href="#j3">J3</a>Hemat kuota dan baterai</h3>
+      <p>Prinsipnya: kalau tidak ada yang berubah, jangan mengerjakan apa pun.</p>
+      <ul><li>Hanya jam yang berubah yang diunduh. Untuk 10 kali buka sehari, hitungannya 4,5 MB sebulan.</li><li>Tidak ada kegiatan saat aplikasi diam atau ditutup.</li><li>GPS mati begitu wilayahnya pasti. Animasi angin berhenti sendiri setelah 20 detik.</li><li>Gambar pemandangan dihitung oleh kode, bukan diunduh.</li></ul>
+    </article>
+    <article class="topik" id="j4"><h3><a class="kode" href="#j4">J4</a>Peringatan hanya dari BMKG</h3>
+      <p>Model tidak bisa diandalkan untuk cuaca berbahaya, jadi aplikasi tidak membuat peringatan sendiri.</p>
+      <p>Selama sistem berjalan, hujan 10 mm/jam atau lebih tercatat 65 kali, sedangkan tebakan tertinggi model hanya 9,6 mm/jam.</p>
+      <p>Ada juga alasan hukum. UU 31/2009 Pasal 36 menempatkan pelayanan informasi cuaca pada BMKG, dan Pasal 72 mewajibkan persetujuan tertulis Kepala BMKG untuk hasil penelitian yang diinformasikan ke publik. Aturan turunannya belum saya periksa. Tanyakan ke pembimbing sebelum aplikasi dibagikan luas.</p>
+    </article>
+  </div>
+</div></section>
+
+<section class="band papan"><div class="lebar"><div class="peraga" id="j5">
+  <div>
+    <h3><a class="kode" href="#j5">J5</a>Dari milimeter ke peluang hujan</h3>
+    <p>"Hujan 0,6 mm" sulit dipakai untuk memutuskan bawa payung. Jadi tebakan 6 jam dijumlahkan, lalu dicari pada data 2024: dari semua kejadian dengan jumlah seperti itu, berapa persen yang benar-benar hujan?</p>
+    <div class="geser"><label for="mm">Tebakan model selama 6 jam <output id="mm-teks"></output></label><input type="range" id="mm" min="0" max="60" value="12"></div>
+    <div class="angka" style="grid-template-columns:1fr"><div><b id="peluang-angka"></b><span>peluang hujan yang tampil di aplikasi, untuk 6 jam pertama</span></div></div>
+  </div>
+  <div><svg class="grafik" id="g-peluang" role="img" aria-label="Kurva dari jumlah hujan tebakan ke peluang hujan"></svg>
+    <p class="kecil">Kurvanya dibuat dengan regresi isotonik, yaitu garis yang paling cocok dengan data dan tidak boleh turun. Saat diuji silang antarbulan, peluang yang disebut 88% ternyata terjadi 89%. Pada Mei–Oktober, peluang di atas 60% cenderung terlalu tinggi 7–8 poin.</p>
+    <p class="kecil">Semua itu menurut data ECMWF. Menurut laporan bandara, angka di atas 50% terlalu tinggi: saat disebut 71%, hujan dilaporkan pada 48% kasus di Semarang dan 41% di YIA. Bandara memang hanya satu titik, tetapi selisih sebesar itu perlu disebut.</p></div>
+</div></div></section>
+
+<section class="band" id="kesalahan"><div class="lebar">
+  <div class="kepala"><h2>Kesalahan yang ditemukan</h2><p>Bagian ini berguna untuk bab pembahasan, karena menunjukkan bahwa hasilnya diperiksa.</p></div>
+  <table class="stack"><thead><tr><th>Kode dan masalah</th><th>Penyebab</th><th>Keadaan sekarang</th></tr></thead><tbody>
+    <tr id="k1"><td>K1. Data BMKG berhenti terkumpul sejak 11 Desember 2026</td><td>Alamat datanya pindah, dan alamat baru tidak lagi memuat jumlah hujan</td><td>Perbaikannya sudah jadi di laptop, menunggu dikirim ke repositori</td></tr>
+    <tr id="k2"><td>K2. Strategi R3 mengintip masa depan</td><td>Keputusan "galat naik" dihitung dari seluruh minggu, termasuk jawaban yang baru diketahui sampai 24 jam sesudah keputusan dibuat</td><td>Diperbaiki sebelum percobaan penuh. Dengan bocoran itu pun R3 tidak terbukti membantu, jadi kesimpulan pada data sampel tidak berubah</td></tr>
+    <tr id="k3"><td>K3. Pada ambang 1 mm, 9 dari 10 jam hujan terlewat</td><td>Latihan dengan MSE membuat tebakan hujan terlalu halus</td><td>Ambang disetel di hari ganjil dan dinilai di hari genap (F3). Aplikasi memakai peluang per 6 jam (J5)</td></tr>
+    <tr id="k4"><td>K4. Posisi di dekat batas kota terbaca sebagai wilayah sebelahnya</td><td>Garis batas wilayah terlalu disederhanakan. Akibatnya, misalnya, 6,4% luas Kota Surakarta masuk ke wilayah tetangga</td><td>Diperbaiki dengan batas rinci dan lingkaran ketelitian GPS (J2)</td></tr>
+    <tr id="k5"><td>K5. Dua WhoCry di HP</td><td>Percobaan pertama memakai pintasan web, lalu dipasang juga aplikasinya</td><td>Tinggal satu aplikasi. Pembaruan menimpa yang lama</td></tr>
+    <tr id="k6"><td>K6. Prediksi hanya terbit di 16% jam</td><td>GitHub melewatkan sebagian besar jadwal</td><td>Belum diperbaiki. Perlu pemicu dari luar, dan itu menunggu persetujuanmu</td></tr>
+    <tr id="k7"><td>K7. Aturan suhu Open-Meteo berubah pada 15&#8288;–&#8288;16 Desember 2026</td><td>Suhu dan titik embun sekarang disesuaikan dengan ketinggian tempat. Selisihnya tetap untuk tiap wilayah: rata-rata 0,16&nbsp;°C, paling besar 0,6&nbsp;°C di Purbalingga. Saya tidak menemukan pengumumannya</td><td>Semua data percobaan penuh diunduh sesudah perubahan itu, jadi aturannya seragam. Seleksi metode dihitung ulang: skor bergeser paling banyak 0,1 poin dan urutannya tetap. Model di aplikasi masih dilatih dengan aturan lama, jadi perlu diganti</td></tr>
+    <tr id="k8"><td>K8. Sumber data berubah lagi di tengah masa uji</td><td>ECMWF memperbarui IFS ke siklus 50r1 pada 12 Mei 2026. Saya baru menyadarinya setelah melihat awan kemarau 2026 terlalu sedikit</td><td>Hasil sebelum dan sesudahnya dilaporkan terpisah (G5). Ini juga alasan lain untuk melatih ulang model di aplikasi dengan data terbaru</td></tr></tbody></table>
+</div></section>
+
+<section class="band" id="status" style="padding-top:0"><div class="lebar">
+  <div class="kepala"><h2>Status per 28 Desember 2026</h2></div>
+  <div class="tiga">
+    <div id="l1"><h3><a class="kode" href="#l1">L1</a>Selesai</h3><ul><li>194 artikel dalam daftar pustaka</li><li>Seleksi metode dan 20 cara pelatihan ulang pada data sampel</li><li>Pelatihan penuh: 21 model, ditambah SARIMA di 4 wilayah</li><li>Ujian akhir pada 2025–2026 (G) dan 21 simulasi pelatihan ulang (H3)</li><li>Uji lanjutan: lawan prakiraan ECMWF, lawan alat ukur, dan pelatihan ulang XGBoost (G7, G8, H5)</li><li>Laporan hasil untuk bahan Bab 4: <code>reports/uji_penuh.md</code> dan <code>reports/uji_lanjutan.md</code></li><li>Pemeriksaan bandara dan data saat berjalan</li><li>Aplikasi web dan Android, termasuk uji awalnya</li></ul></div>
+    <div id="l2"><h3><a class="kode" href="#l2">L2</a>Berikutnya</h3><ul><li>Mengganti model di aplikasi. Yang sekarang dilatih dengan data 2017–2023, jadi belum mengenal aturan suhu baru (K7) dan IFS yang diperbarui (K8)</li><li>Memutuskan apakah aplikasi tetap memakai GRU atau pindah ke XGBoost lewat server (M5)</li><li>Memutuskan apakah aplikasi memakai rata-rata WhoCry dan prakiraan ECMWF (G7)</li><li>Menulis Bab 4 dari bagian G dan H</li></ul></div>
+    <div id="l3"><h3><a class="kode" href="#l3">L3</a>Menunggu kamu</h3><ul><li>Fork repositori di GitHub, supaya perbaikan BMKG bisa dikirim</li><li>Jawaban pembimbing: apakah uji terbatas cukup, dan apakah perlu surat ke BMKG</li><li>Gambar logo dari Gemini, kalau jadi diganti</li></ul></div>
+  </div>
+</div></section>
+
+<section class="band" id="sidang" style="background:light-dark(#eef4e6,#0a242c)"><div class="lebar">
+  <div class="kepala"><h2>Latihan sidang</h2><p>Jawab dulu dengan kata-katamu sendiri, baru buka jawabannya.</p></div>
+  <div class="tanya">
+    <details id="m1"><summary>M1. Mengapa jawaban latihnya data ECMWF, bukan alat ukur?</summary><p>Catatan alat ukur per jam yang terbuka hanya saya temukan di beberapa titik, terutama bandara. Data IFS lengkap untuk 40 wilayah sejak 2017. Kelemahannya, model ikut meniru kesalahan IFS. Karena itu hasilnya diperiksa lagi dengan laporan bandara, dan urutan modelnya hampir sama (G8).</p></details>
+    <details id="m2"><summary>M2. Mengapa data tidak diacak sebelum dibagi?</summary><p>Jam yang berurutan hampir sama. Kalau diacak, soal ujian mirip dengan contoh latihan dan nilainya terlalu bagus. Pembagian menurut waktu meniru pemakaian sebenarnya: belajar dari masa lalu, menebak masa depan (B2, B5).</p></details>
+    <details id="m3"><summary>M3. Mengapa masukannya 24 jam?</summary><p>Satu hari memuat satu putaran siang dan malam, dan korelasi suhu dengan 24 jam sebelumnya 0,92. Panjang lain seperti 48 atau 72 jam belum pernah diuji. Akui sebagai batasan, atau minta saya mengujinya.</p></details>
+    <details id="m4"><summary>M4. Mengapa satu model untuk 40 wilayah?</summary><p>Contohnya jadi 40 kali lebih banyak, dan pola yang sama cukup dipelajari sekali. Perbedaan antarwilayah masuk lewat ciri letak: ketinggian, jarak ke pantai, lintang, dan bujur. Model terpisah per wilayah belum diuji.</p></details>
+    <details id="m5"><summary>M5. XGBoost lebih akurat. Mengapa aplikasinya memakai GRU?</summary><p>XGBoost 4,9% lebih akurat (G1), tetapi terdiri dari 96 model dengan ukuran 140 MB. GRU hanya 0,3 MB, sehingga bisa dihitung di HP tanpa server. Jadi ini pilihan antara ketepatan dan kepraktisan. Dengan data seperti saat berjalan, selisihnya tinggal 3,1%, dan setelah dirata-rata dengan prakiraan ECMWF tinggal 1% (G7). Kalau nanti ada server, XGBoost bisa dipakai dan HP tinggal mengunduh hasilnya.</p></details>
+    <details id="m6"><summary>M6. Bagaimana kamu tahu selisihnya bukan kebetulan?</summary><p>Galat kedua model dibandingkan hari demi hari dengan uji Diebold–Mariano. Karena pengujiannya banyak, hasilnya dikoreksi dengan Benjamini–Hochberg. Contoh yang tidak lolos: LSTM dan regresi linier, selisihnya 0,3% dengan p = 0,16 (F4). Selisihnya juga dibandingkan dengan beda antarseed (E2).</p></details>
+    <details id="m7"><summary>M7. Mengapa hujan paling sulit ditebak?</summary><p>Hujan jarang, sebentar, dan sempit wilayahnya. Korelasi hujan dengan satu jam sebelumnya hanya 0,47, sedangkan suhu 0,94. Latihan dengan MSE juga membuat model memilih angka tengah (F3).</p></details>
+    <details id="m8"><summary>M8. Apakah modelnya hanya bagus di musim tertentu?</summary><p>Tidak. Semua model yang dilatih mengalahkan pembanding naif di keempat musim. Keunggulan XGBoost paling kecil di musim hujan (15,6%) dan paling besar di kemarau (19,5%). Perkecualiannya awan di musim hujan: langit hampir selalu tertutup, sehingga XGBoost hanya setara dengan pembanding naif dan model lain kalah.</p></details>
+    <details id="m9"><summary>M9. Apakah ada kebocoran data?</summary><p>Pengamannya: pembagian menurut waktu, contoh yang menyeberang batas dibuang, normalisasi dari data latih saja, setelan dipilih dari validasi, dan pelatihan ulang hanya memakai jawaban yang sudah diketahui. Saya juga merusak semua data sesudah waktu terbit, lalu menghitung ulang masukannya: masukan XGBoost dan GRU tetap sama persis. Pemeriksaan menemukan satu kebocoran kecil di strategi R3 (K2).</p></details>
+    <details id="m10"><summary>M10. Mengapa GRU kalah dari regresi linier untuk suhu 1 jam ke depan?</summary><p>Cuaca satu jam lagi hampir sama dengan sekarang. Regresi linier bisa menyalin nilai terakhir langsung, sedangkan GRU harus memeras 24 jam menjadi 128 angka dulu. Pada uji penuh GRU meleset 0,42 °C dan regresi linier 0,39 °C. Pada data sampel, ketika nilai terakhir ditambahkan ke keluaran GRU, galatnya turun dari 0,54 ke 0,43 °C.</p></details>
+    <details id="m11"><summary>M11. Mengapa pelatihan ulang memakai data lama juga?</summary><p>Supaya model tidak lupa. Pada data sampel, belajar dari 8 minggu terakhir saja hanya memperbaiki 0,2%, sedangkan dengan campuran data lama 3,6% (H2).</p></details>
+    <details id="m12"><summary>M12. Apa bedanya dengan prakiraan BMKG?</summary><p>Prakiraan BMKG resmi, per 3 jam, sampai tingkat desa dan kelurahan. WhoCry hasil penelitian, per jam, di tingkat kabupaten/kota, dan belajar dari pola data. WhoCry tidak menggantikan peringatan BMKG (J4).</p></details>
+    <details id="m13"><summary>M13. Apa kelemahan terbesar penelitian ini?</summary><p>Jawaban latihnya berasal dari model IFS. Hujan lebat hampir tidak pernah tertebak. Alat ukur pembandingnya cuma dua bandara dekat pantai. Panjang masukan hanya diuji 24 jam. Masa ujinya dua tahun, dan sumber datanya diperbarui di tengahnya (G5). Sendirian, WhoCry juga belum mengalahkan prakiraan ECMWF (G7).</p></details>
+    <details id="m14"><summary>M14. Apa yang baru dari penelitian ini?</summary><p>Tiga bahan yang bisa kamu ajukan: perbandingan strategi pelatihan ulang beserta biayanya, ciri tetangga berdasarkan arah angin untuk Jawa Tengah dan DIY, dan model yang berjalan di HP tanpa server. Apakah benar-benar baru harus dicek terhadap artikel di daftar pustaka dan dibicarakan dengan pembimbing.</p></details>
+    <details id="m15"><summary>M15. Mengapa XGBoost mengalahkan jaringan saraf?</summary><p>Sebabnya belum diuji satu per satu, jadi sebut sebagai dugaan. XGBoost punya 96 model yang masing-masing khusus untuk satu variabel dan satu jam, sedangkan GRU berbagi satu jaringan untuk semuanya. XGBoost juga melihat nilai terakhir secara langsung. Dugaan ini cocok dengan hasilnya: keunggulannya terbesar di jam-jam pertama, lalu mengecil (G2).</p></details>
+    <details id="m16"><summary>M16. Kalau manfaatnya hanya sekitar 1%, apakah pelatihan ulang masih perlu?</summary><p>Rata-ratanya memang kecil, tetapi tidak merata. Pada Mei–Desember 2025 hampir tidak ada manfaatnya, sedangkan pada bulan yang sama di 2026, setelah sumber datanya berubah, galat turun sekitar 2% (G5). R4 juga aman, karena model baru hanya dipakai kalau lebih baik. Pilihan murahnya R2R tiap 4 minggu (H3). Untuk XGBoost, setahun sekali sudah memberi sekitar empat perlima manfaat dari pembaruan tiap 3 bulan (H5).</p></details>
+    <details id="m17"><summary>M17. Prakiraan ECMWF sudah gratis. Untuk apa ada WhoCry?</summary><p>Jawab jujur dulu: sendirian, WhoCry belum mengalahkannya. Gunanya terlihat saat digabung. Rata-rata keduanya 5,2% (MAE) dan 11,5% (RMSE) lebih akurat daripada ECMWF, dan di dua bandara 5–10% lebih dekat ke alat ukur (G7, G8). WhoCry juga lebih baik untuk hujan 1–6 jam ke depan, baik menurut data ECMWF maupun laporan bandara.</p></details>
+  </div>
+</div></section>
+
+<section class="band" id="kamus"><div class="lebar">
+  <div class="kepala"><h2>Kamus istilah</h2></div>
+  <dl class="kamus">
+    <div><dt>Ambang (<em>threshold</em>)</dt><dd>Batas angka untuk memutuskan ya atau tidak, misalnya hujan mulai 1 mm.</dd></div>
+    <div><dt>AUC</dt><dd>Peluang model memberi angka hujan lebih besar pada jam hujan daripada pada jam kering. 0,5 sama dengan menebak acak, 1 sempurna.</dd></div>
+    <div><dt>Autokorelasi</dt><dd>Kemiripan sebuah deret dengan dirinya sendiri beberapa jam sebelumnya. 1 berarti sama persis.</dd></div>
+    <div><dt>Batch</dt><dd>Sekelompok contoh yang diproses sekaligus sebelum bobot digeser.</dd></div>
+    <div><dt>Bias</dt><dd>Selisih tetap ke satu arah, misalnya selalu 0,6 °C terlalu dingin.</dd></div>
+    <div><dt>Bobot atau parameter</dt><dd>Angka di dalam model yang dicari saat latihan.</dd></div>
+    <div><dt>Champion–challenger</dt><dd>Model lama dan model baru diadu. Yang baru dipakai hanya kalau menang.</dd></div>
+    <div><dt>CSI</dt><dd>Hujan yang tertebak dibagi semua kejadian yang hujan atau ditebak hujan. 1 sempurna, 0 gagal total.</dd></div>
+    <div><dt>Epoch</dt><dd>Satu putaran latihan. Di sini 1 juta contoh acak.</dd></div>
+    <div><dt>FAR</dt><dd>Bagian tebakan "hujan" yang ternyata salah. Makin kecil makin baik.</dd></div>
+    <div><dt>FDR</dt><dd>Perkiraan bagian hasil "nyata" yang sebenarnya kebetulan. Dijaga paling banyak 5%.</dd></div>
+    <div><dt>Fine-tune</dt><dd>Melanjutkan latihan model yang sudah jadi dengan data tambahan, tidak dari nol.</dd></div>
+    <div><dt>Galat (<em>error</em>)</dt><dd>Selisih tebakan dan kenyataan.</dd></div>
+    <div><dt>Gabungan prakiraan</dt><dd>Rata-rata dari dua prakiraan atau lebih. Di sini ECMWF dan WhoCry, masing-masing 50%.</dd></div>
+    <div><dt>Gradien</dt><dd>Petunjuk arah dan seberapa kuat tiap bobot memengaruhi kesalahan.</dd></div>
+    <div><dt>Horizon</dt><dd>Jarak waktu tebakan ke depan. Horizon 6 berarti enam jam lagi.</dd></div>
+    <div><dt>IDW</dt><dd>Rata-rata tetangga dengan bobot menurun menurut kuadrat jarak.</dd></div>
+    <div><dt>IFS</dt><dd>Model cuaca global milik ECMWF, sumber data latih WhoCry.</dd></div>
+    <div><dt>Kebocoran data</dt><dd>Informasi dari data uji atau masa depan ikut terpakai saat latihan.</dd></div>
+    <div><dt>Loss</dt><dd>Angka kesalahan yang diperkecil saat latihan. Di sini MSE.</dd></div>
+    <div><dt>METAR</dt><dd>Laporan cuaca bandara dari alat ukur dan pengamat.</dd></div>
+    <div><dt>Nilai p</dt><dd>Seberapa sering selisih sebesar itu muncul kalau kedua model sebenarnya sama baiknya.</dd></div>
+    <div><dt>Overfitting</dt><dd>Model menghafal contoh latihan, sehingga buruk pada data baru.</dd></div>
+    <div><dt>Pergeseran data (<em>drift</em>)</dt><dd>Sifat data berubah sesudah model dilatih, misalnya karena iklim atau karena sumber datanya diperbarui.</dd></div>
+    <div><dt>POD</dt><dd>Bagian jam hujan yang berhasil tertebak. Makin besar makin baik.</dd></div>
+    <div><dt>Replay</dt><dd>Mencampurkan contoh lama ke latihan supaya model tidak lupa.</dd></div>
+    <div><dt>Seed</dt><dd>Angka awal pengacak. Seed yang sama menghasilkan pengacakan yang sama.</dd></div>
+    <div><dt>Siklus IFS</dt><dd>Nomor versi model cuaca ECMWF. Siklus 50r1 berlaku sejak 12 Mei 2026.</dd></div>
+    <div><dt>Validasi</dt><dd>Data untuk memilih setelan dan menentukan kapan latihan berhenti.</dd></div>
+    <div><dt>Waktu terbit</dt><dd>Jam ketika tebakan dibuat. Semua masukan berasal dari jam itu atau sebelumnya.</dd></div>
+    <div><dt>Walk-forward</dt><dd>Pengujian yang berjalan maju: menebak dulu, dinilai, baru boleh belajar.</dd></div>
+    <div><dt>Weight decay</dt><dd>Tarikan kecil ke nol pada tiap bobot, supaya model tetap sederhana.</dd></div>
+  </dl>
+</div></section>
+
+<section class="band" id="berkas" style="padding-top:0"><div class="lebar">
+  <div class="kepala"><h2>Peta kode</h2><p>Kalau ingin membaca kodenya, mulai dari sini.</p></div>
+  <table class="stack"><thead><tr><th>Topik</th><th>Berkas</th><th>Bagian penting</th></tr></thead><tbody>
+    <tr><td>B, C</td><td><code>src/whocry/features/build.py</code>, <code>spatial.py</code></td><td><code>prepare()</code> menyiapkan data, <code>sample_index()</code> membuang contoh yang menyeberang, <code>upwind_weights()</code> bobot angin</td></tr>
+    <tr><td>D1–D3</td><td><code>src/whocry/models/nets.py</code></td><td><code>Persistence</code>, <code>LinearRegression</code>, <code>RNNForecaster</code> (LSTM dan GRU)</td></tr>
+    <tr><td>D4</td><td><code>scripts/screen_models.py</code>, <code>full_experiment.py</code></td><td><code>xgb_inputs()</code> menyusun 131 kolom, <code>train_xgboost()</code> melatih model tiap jam dan variabel</td></tr>
+    <tr><td>D5</td><td><code>src/whocry/models/candidates.py</code></td><td>TCN, DLinear, Transformer, CNN-LSTM/GRU, seq2seq, GNN</td></tr>
+    <tr><td>E</td><td><code>src/whocry/train.py</code></td><td><code>fit()</code> berisi langkah latihan dan berhenti dini</td></tr>
+    <tr><td>F</td><td><code>src/whocry/evaluate.py</code></td><td><code>regression_metrics()</code>, <code>rain_detection()</code>, <code>diebold_mariano()</code></td></tr>
+    <tr><td>G, H3</td><td><code>reports/uji_penuh.md</code>, <code>uji_penuh_tabel.md</code></td><td>Laporan uji penuh dan semua tabelnya, disusun oleh <code>scripts/full_report.py</code></td></tr>
+    <tr><td>G7, G8</td><td><code>reports/uji_lanjutan.md</code>, <code>uji_lanjutan_tabel.md</code></td><td>Uji lawan ECMWF dan alat ukur. Datanya diunduh <code>scripts/compare_ecmwf.py</code>, tabelnya disusun <code>scripts/follow_up_report.py</code></td></tr>
+    <tr><td>D5, G6</td><td><code>reports/seleksi_metode.md</code>, <code>seleksi_tabel.md</code></td><td>Seleksi pada data sampel</td></tr>
+    <tr><td>H</td><td><code>src/whocry/retrain.py</code></td><td><code>simulate()</code> menjalankan satu strategi minggu demi minggu</td></tr>
+    <tr><td>H5</td><td><code>scripts/retrain_xgboost.py</code></td><td>Melatih XGBoost dari awal pada delapan tanggal pembaruan</td></tr>
+    <tr><td>B6, I2</td><td><code>reports/validasi_stasiun.md</code>, <code>masukan_realtime.md</code></td><td>Hasil pemeriksaan bandara dan data yang belum final</td></tr>
+    <tr><td>I</td><td><code>.github/workflows/</code></td><td>Jadwal prediksi, pengumpul BMKG, pelatihan ulang, akurasi</td></tr>
+    <tr><td>J</td><td><code>app/src/hitung/model.js</code>, <code>app/src/letak.js</code>, <code>docs/kebutuhan_aplikasi.md</code></td><td>GRU di HP, pencari wilayah, kebutuhan dan rancangan aplikasi</td></tr></tbody></table>
+  <div class="topik" id="o1"><h3><a class="kode" href="#o1">O1</a>Menjalankan semua tes</h3>
+    <p>Dari folder proyek, di PowerShell:</p>
+    <pre>$env:PYTHONPATH = "src"
+python -m pytest -q</pre>
+    <p>Ada 121 tes. Isinya antara lain memastikan ciri S4 benar, contoh yang menyeberang dibuang, dan hitungan di HP sama dengan Python.</p></div>
+</div></section>
+</main>
+
+<script src="data.js"></script>
+<script>
+{
+const el = id => document.getElementById(id), W = n => `var(--${n})`;
+const koma = (x, d = 1) => x.toFixed(d).replace("-", "−").replace(".", ","), ribu = n => String(n).replace(/\B(?=(\d{3})+$)/g, ".");
+const skala = (a, b, c, d) => x => c + (x - a) / (b - a) * (d - c);
+const jalur = t => t.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join("");
+const teks = (x, y, s, o = "") => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" ${o}>${s}</text>`;
+const garis = (x1, y1, x2, y2, w = "var(--kisi)", t = 1, o = "") => `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${w}" stroke-width="${t}" ${o}/>`;
+const lintas = (t, w, l = 2.5, o = "") => `<path d="${jalur(t)}" fill="none" stroke="${w}" stroke-width="${l}" stroke-linejoin="round" stroke-linecap="round" ${o}/>`;
+
+/** Menggambar SVG selebar tempatnya, dan mengulang saat lebarnya berubah. */
+function lukis(id, tinggi, gambar) {
+  const s = el(id), ulang = () => { const w = s.clientWidth; if (!w) return; const h = typeof tinggi === "function" ? tinggi(w) : tinggi; s.setAttribute("viewBox", `0 0 ${w} ${h}`); s.style.height = h + "px"; s.innerHTML = gambar(w, h); };
+  const pengamat = new ResizeObserver(ulang); pengamat.observe(s); return ulang;
+}
+/** Angka bulat untuk sumbu tegak. */
+function tanda(a, b, n = 4) { const k = (b - a) / n, p = 10 ** Math.floor(Math.log10(k)), l = [1, 2, 5, 10].map(m => m * p).find(m => m >= k * 0.99), r = []; for (let v = Math.ceil(a / l) * l; v <= b + 1e-9; v += l) r.push(+v.toFixed(6)); return r; }
+/** Kelompok tombol: satu yang aktif. */
+function tombol(id, ubah) { el(id).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; for (const x of el(id).children) x.setAttribute("aria-pressed", x === b); ubah(b.dataset.c); }); }
+
+// ---------- Satu tebakan sungguhan ----------
+const K = D.kasus, HURUF = Object.fromEntries([...D.huruf].map((c, i) => [c, i])), N = D.huruf.length;
+const ambil = (s, tempat, waktu, v) => Array.from({ length: 24 }, (_, j) => { const i = 2 * (((tempat * K.waktu.length + waktu) * 24 + j) * 4 + v); return (HURUF[K[s][i]] * N + HURUF[K[s][i + 1]]) / 10; });
+const UBAHAN = [["Suhu", "°C", 1], ["Kelembapan", "%", 0], ["Awan", "%", 0], ["Hujan", "mm", 1]], BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+const MODEL = [["gru", "GRU", W("gru")], ["xgb", "XGBoost", W("xgb")], ["lin", "Regresi linier", W("lin")], ["lstm", "LSTM", W("lstm")], ["kemarin", "Sama seperti kemarin", W("lain")]];
+const wib = (i, geser = 0) => new Date(Date.parse(K.waktu[i].replace(" ", "T") + ":00:00Z") + (7 + geser) * 36e5), pukul = t => String(t.getUTCHours()).padStart(2, "0") + ".00";
+const nyala = new Set(["gru", "xgb", "kemarin"]); let ubahan = 0, tunjuk = null;
+el("tempat").innerHTML = K.tempat.map((t, i) => `<option value="${i}">${t[1]}</option>`).join("");
+el("ubahan").innerHTML = UBAHAN.map((u, i) => `<button type="button" data-c="${i}" aria-pressed="${!i}">${u[0]}</button>`).join("");
+el("pilih-model").innerHTML = MODEL.map(m => `<button type="button" id="m-${m[0]}" data-c="${m[0]}" aria-pressed="${nyala.has(m[0])}" style="--w:${m[2]}"><span>${m[1]}<small></small></span></button>`).join("");
+const isiContoh = () => { const p = +el("tempat").value, w = +el("waktu").value, masuk = ambil("masuk", p, w, ubahan), benar = ambil("benar", p, w, ubahan); return { w, masuk, benar, seri: Object.fromEntries(MODEL.map(m => [m[0], m[0] === "kemarin" ? masuk : ambil(m[0], p, w, ubahan)])) }; };
+const L = 46, R = 12;
+const gambarContoh = lukis("g-contoh", w => Math.max(270, Math.min(400, w * 0.5)), (w, h) => {
+  const { w: i, masuk, benar, seri } = isiContoh(), semua = [...masuk, ...benar, ...MODEL.filter(m => nyala.has(m[0])).flatMap(m => seri[m[0]])];
+  let a = Math.min(...semua), b = Math.max(...semua); if (ubahan === 3) { a = 0; b = Math.max(b, 2); } else { const j = Math.max(b - a, 4) * 0.08; a -= j; b += j; if (ubahan) { a = Math.max(a, 0); b = Math.min(b, 100); } }
+  const x = skala(-23, 24, L, w - R), y = skala(a, b, h - 44, 34), tengah = x(0.5); let s = `<rect x="${tengah}" y="24" width="${w - R - tengah}" height="${h - 66}" fill="#fff" opacity=".06"/>`;
+  for (const v of tanda(a, b)) s += garis(L, y(v), w - R, y(v)) + teks(L - 8, y(v) + 4.5, koma(v, b - a < 4 ? 1 : 0), 'text-anchor="end"');
+  s += teks((L + tengah) / 2, 16, "24 jam masukan", 'text-anchor="middle"') + teks((tengah + w - R) / 2, 16, "24 jam tebakan", 'text-anchor="middle"') + garis(tengah, 24, tengah, h - 42, "#fff", 1.5, 'stroke-dasharray="4 4"');
+  for (let j = -23; j <= 24; j++) { const t = wib(i, j); if (t.getUTCHours() % (w < 520 ? 12 : 6) === 0) s += teks(x(j), h - 24, pukul(t), 'text-anchor="middle"') + (t.getUTCHours() ? "" : teks(x(j), h - 7, `${t.getUTCDate()} ${BULAN[t.getUTCMonth()].slice(0, 3)}`, 'text-anchor="middle" class="terang"')); }
+  s += lintas([...masuk, ...benar].map((v, j) => [x(j - 23), y(v)]), "#fff", 2.6);
+  for (const m of MODEL) if (nyala.has(m[0])) s += lintas(seri[m[0]].map((v, j) => [x(j + 1), y(v)]), m[2], 2.6, m[0] === "kemarin" ? 'stroke-dasharray="2 6"' : "");
+  if (tunjuk != null) { const v = tunjuk <= 0 ? masuk[tunjuk + 23] : benar[tunjuk - 1]; s += garis(x(tunjuk), 24, x(tunjuk), h - 42, "#fff", 1) + `<circle cx="${x(tunjuk)}" cy="${y(v)}" r="5" fill="#fff"/>` + (tunjuk < 1 ? "" : MODEL.filter(m => nyala.has(m[0])).map(m => `<circle cx="${x(tunjuk)}" cy="${y(seri[m[0]][tunjuk - 1])}" r="5" fill="${m[2]}" stroke="${W("papan")}" stroke-width="2"/>`).join("")); }
+  return s;
+});
+function contoh() {
+  const { w, masuk, benar, seri } = isiContoh(), [, satuan, d] = UBAHAN[ubahan], t = wib(w), dd = ubahan === 3 ? 2 : d;
+  el("waktu-teks").textContent = `${t.getUTCDate()} ${BULAN[t.getUTCMonth()]} ${t.getUTCFullYear()}, ${pukul(t)}`; el("waktu").setAttribute("aria-valuetext", el("waktu-teks").textContent);
+  for (const m of MODEL) el("m-" + m[0]).querySelector("small").textContent = `meleset ${koma(seri[m[0]].reduce((s, v, j) => s + Math.abs(v - benar[j]), 0) / 24, dd)} ${satuan}`;
+  el("baca-contoh").textContent = tunjuk == null ? "Sentuh grafiknya untuk membaca angka tiap jam. Angka di tombol adalah rata-rata melesetnya selama 24 jam." :
+    `${pukul(wib(w, tunjuk))}: kenyataan ${koma(tunjuk <= 0 ? masuk[tunjuk + 23] : benar[tunjuk - 1], d)} ${satuan}` + (tunjuk < 1 ? "" : MODEL.filter(m => nyala.has(m[0])).map(m => `, ${m[1]} ${koma(seri[m[0]][tunjuk - 1], d)}`).join("")) + ".";
+  gambarContoh();
+}
+el("tempat").addEventListener("change", contoh); el("waktu").addEventListener("input", contoh); tombol("ubahan", c => { ubahan = +c; contoh(); });
+el("pilih-model").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; nyala.has(b.dataset.c) ? nyala.delete(b.dataset.c) : nyala.add(b.dataset.c); b.setAttribute("aria-pressed", nyala.has(b.dataset.c)); contoh(); });
+for (const j of ["pointermove", "pointerdown"]) el("g-contoh").addEventListener(j, e => { const k = el("g-contoh").getBoundingClientRect(), v = Math.round(skala(L, k.width - R, -23, 24)(e.clientX - k.left)); tunjuk = Math.max(-23, Math.min(24, v)); contoh(); });
+el("g-contoh").addEventListener("pointerleave", e => { if (e.pointerType === "mouse") { tunjuk = null; contoh(); } });
+
+// ---------- B5 jendela ----------
+const gambarJendela = lukis("g-jendela", 170, (w, h) => {
+  const t = +el("jendela").value, x = skala(-60, 60, 4, w - 4), lolos = t + 24 < 0 || t - 23 >= 0, atas = 64, tinggi = 46, kotak = (a, b, f) => `<rect x="${x(a) + 1}" y="${atas}" width="${x(b) - x(a) - 2}" height="${tinggi}" rx="5" fill="${f}"/>`;
+  let s = `<rect x="4" y="34" width="${x(0) - 4}" height="106" fill="#fff" opacity=".10"/><rect x="${x(0)}" y="34" width="${w - 4 - x(0)}" height="106" fill="#fff" opacity=".04"/>`;
+  s += teks(10, 22, "Data latih", 'class="terang"') + teks(w - 10, 22, "Data validasi", 'class="terang" text-anchor="end"') + garis(x(0), 28, x(0), 146, "#fff", 2) + teks(x(0), 163, "batas tahun", 'text-anchor="middle"');
+  s += kotak(t - 23, t + 1, lolos ? "#cfe3e5" : "#7d989d") + kotak(t + 1, t + 25, lolos ? "#ffd257" : "#7d989d");
+  for (const [a, b, n] of [[t - 23, t + 1, "masukan"], [t + 1, t + 25, "jawaban"]]) s += `<text x="${(x(a) + x(b)) / 2}" y="${atas + 28}" text-anchor="middle" style="fill:#0b2e36;font-weight:700;font-size:13px">${n}</text>`;
+  return s;
+});
+function jendela() { const t = +el("jendela").value; el("jendela-teks").textContent = t + 24 < 0 ? "dipakai untuk latihan" : t - 23 >= 0 ? "dipakai untuk validasi" : "dibuang, menyeberangi batas"; el("jendela").setAttribute("aria-valuetext", el("jendela-teks").textContent); gambarJendela(); }
+el("jendela").addEventListener("input", jendela);
+
+// ---------- B6 bandara, I2 data belum final ----------
+const balok = (d, maks, satuan, desimal = 2) => d.map(([n, v, w, k = ""]) => `<div class="${k}"><span>${n}</span><span><i style="width:${100 * v / maks}%;--w:${w}"></i></span><b>${koma(v, desimal)}${satuan}</b></div>`).join("");
+el("bandara").innerHTML = [["Ahmad Yani, Semarang (1.821 pasangan)", [1.62, 1.31, 1.05]], ["YIA, Yogyakarta (1.826 pasangan)", [1.58, 0.98, 0.72]]].map(([n, v]) => `<p><b>${n}</b></p><div class="balok">${balok([["Prakiraan BMKG", v[0], W("lain")], ["WhoCry (GRU)", v[1], W("gru")], ["Sama seperti kemarin", v[2], W("lain")]], 1.7, " °C")}</div>`).join("") + '<p class="kecil">Rata-rata meleset suhu, makin pendek makin baik.</p>';
+el("live").innerHTML = balok([["1 jam ke depan", 36.5, W("hijau")], ["2–6 jam", 7.9, W("hijau")], ["7–12 jam", 1.1, W("hijau")], ["13–24 jam", 3.1, W("hijau")]], 38, "%", 1);
+
+// ---------- C3 tetangga ----------
+const P = D.peta, LOK = P.lokasi, RAD = Math.PI / 180; let caraS = 4;
+el("tujuan").innerHTML = LOK.map((l, i) => `<option value="${i}"${l[0] === "33.07" ? " selected" : ""}>${l[1]}</option>`).join("");
+const jarakKm = (a, b) => 12742 * Math.asin(Math.sqrt(Math.sin((b[2] - a[2]) * RAD / 2) ** 2 + Math.cos(a[2] * RAD) * Math.cos(b[2] * RAD) * Math.sin((b[3] - a[3]) * RAD / 2) ** 2));
+/** Rumus yang sama dengan upwind_weights() dan idw_weights() di src/whocry/features/spatial.py. */
+function bobotTetangga(i, arah) {
+  const a = LOK[i], km = LOK.map(b => jarakKm(a, b)), u = -Math.sin(arah * RAD), v = -Math.cos(arah * RAD); let w = LOK.map(() => 0);
+  if (caraS === 4) w = LOK.map((b, j) => { if (j === i || km[j] >= 150) return 0; const dx = (a[3] - b[3]) * 111.32 * Math.cos(a[2] * RAD), dy = (a[2] - b[2]) * 110.57, p = Math.hypot(dx, dy); return Math.max(0, (u * dx + v * dy) / p) ** 2 / Math.max(km[j], 1); });
+  let jumlah = w.reduce((s, x) => s + x, 0);
+  if (!jumlah) { for (const j of km.map((d, k) => k).filter(k => k !== i).sort((p, q) => km[p] - km[q]).slice(0, 4)) w[j] = 1 / Math.max(km[j], 1) ** 2; jumlah = w.reduce((s, x) => s + x, 0); }
+  return w.map(x => x / jumlah);
+}
+const gambarAngin = lukis("g-angin", w => w * P.tinggi / P.lebar, w => {
+  const k = w / P.lebar, i = +el("tujuan").value, arah = +el("arah").value, b = bobotTetangga(i, arah), [x, y] = [LOK[i][4] * k, LOK[i][5] * k], maks = Math.max(...b), q = Math.max(0.55, Math.min(1, w / 700));
+  let s = `<path d="${P.garis.join("")}" transform="scale(${k})" fill="#fff" fill-opacity=".07" stroke="#fff" stroke-opacity=".28" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+  LOK.forEach((l, j) => { if (b[j] > 0.004) s += garis(l[4] * k, l[5] * k, x, y, "#ffd257", Math.max(0.8, 11 * q * b[j] / Math.max(maks, 0.12)), 'stroke-opacity=".75" stroke-linecap="round"'); });
+  LOK.forEach((l, j) => { s += `<g data-i="${j}" style="cursor:pointer"><circle cx="${l[4] * k}" cy="${l[5] * k}" r="${14 * q}" fill="#fff" fill-opacity="0"/><circle cx="${l[4] * k}" cy="${l[5] * k}" r="${(j === i ? 9 : 4 + 6 * b[j] / maks) * q}" fill="${j === i ? "#e76624" : b[j] > 0.004 ? "#ffd257" : "#8fb3ba"}" stroke="${W("papan")}" stroke-width="1.5"/></g>`; });
+  if (caraS === 4) { const [u, v] = [-Math.sin(arah * RAD), Math.cos(arah * RAD)], cx = w - 46 * q - 8, cy = 46 * q + 6, r = 30 * q; s += `<g transform="translate(${cx} ${cy})"><circle r="${r + 10 * q}" fill="#fff" fill-opacity=".1"/><path d="M${-u * r} ${-v * r}L${u * r} ${v * r}" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M${u * r} ${v * r}l${(-u * 0.8 - v * 0.55) * 13 * q} ${(-v * 0.8 + u * 0.55) * 13 * q}M${u * r} ${v * r}l${(-u * 0.8 + v * 0.55) * 13 * q} ${(-v * 0.8 - u * 0.55) * 13 * q}" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>`; }
+  return s;
+});
+const MATA = ["utara", "timur laut", "timur", "tenggara", "selatan", "barat daya", "barat", "barat laut"];
+function tetangga() {
+  const i = +el("tujuan").value, arah = +el("arah").value, b = bobotTetangga(i, arah), urut = b.map((v, j) => [v, j]).filter(p => p[0] > 0.004).sort((p, q) => q[0] - p[0]);
+  el("arah-teks").textContent = `${MATA[Math.round(arah / 45) % 8]} (${arah}°)`; el("arah").setAttribute("aria-valuetext", el("arah-teks").textContent); el("arah").disabled = caraS === 2;
+  el("daftar-tetangga").innerHTML = balok(urut.slice(0, 5).map(([v, j]) => [LOK[j][1], 100 * v, "#ffd257"]), 100 * urut[0][0], "%", 0) + (urut.length > 5 ? `<p class="kecil">dan ${urut.length - 5} wilayah lain dengan pengaruh lebih kecil</p>` : "");
+  gambarAngin();
+}
+el("tujuan").addEventListener("change", tetangga); el("arah").addEventListener("input", tetangga); tombol("cara-tetangga", c => { caraS = +c; tetangga(); });
+el("g-angin").addEventListener("click", e => { const g = e.target.closest("g[data-i]"); if (g) { el("tujuan").value = g.dataset.i; tetangga(); } });
+
+// ---------- D3 gerbang GRU ----------
+let caraG = 0; const { suhu: suhu48, hujan: hujan48 } = D.memori;
+function memori() { const x = caraG ? hujan48 : suhu48, tetap = +el("z").value / 100; let h = caraG ? 0 : x[0]; return x.map(n => { const z = caraG ? 1 / (1 + Math.exp(-(6 - 8 * n))) : tetap; h = (1 - z) * n + z * h; return [h, z]; }); }
+const gambarGerbang = lukis("g-gerbang", w => Math.max(270, Math.min(360, w * 0.48)), (w, h) => {
+  const x48 = caraG ? hujan48 : suhu48, m = memori(), a = caraG ? 0 : Math.floor(Math.min(...x48)) - 0.5, b = caraG ? 7 : Math.ceil(Math.max(...x48)) + 0.5, kanan = w - R - 78, x = skala(0, 47, L, kanan), bawah = h - (caraG ? 74 : 34), y = skala(a, b, bawah, 28); let s = "";
+  for (const v of tanda(a, b)) s += garis(L, y(v), kanan, y(v)) + teks(L - 8, y(v) + 4.5, koma(v, 0), 'text-anchor="end"');
+  s += teks(L, 15, caraG ? "Hujan (mm/jam)" : "Suhu (°C)");
+  if (caraG) x48.forEach((v, j) => { s += `<rect x="${x(j) - 3}" y="${y(v)}" width="6" height="${Math.max(0, bawah - y(v))}" fill="#fff"/><rect x="${x(j) - 4}" y="${h - 50}" width="8" height="16" rx="2" fill="${m[j][1] < 0.5 ? "#ffd257" : "#fff"}" fill-opacity="${m[j][1] < 0.5 ? 1 : 0.18}"/>`; });
+  else s += lintas(x48.map((v, j) => [x(j), y(v)]), "#fff", 2.4);
+  s += lintas(m.map((p, j) => [x(j), y(p[0])]), W("gru"), 3.4);
+  s += caraG ? teks(L, h - 10, "Kotak kuning: gerbang terbuka") : teks(L, h - 8, "jam ke-1") + teks(kanan, h - 8, "jam ke-48", 'text-anchor="end"');
+  let p = y(m[47][0]) + 4.5, q = y(x48[47]) + 4.5; if (!caraG && Math.abs(p - q) < 18) { const t = (p + q) / 2, k = p < q ? -9 : 9; p = t + k; q = t - k; }
+  s += teks(kanan + 8, p, "isi memori", 'class="terang"') + (caraG ? "" : teks(kanan + 8, q, "suhu", 'class="terang"'));
+  return s;
+});
+function gerbang() {
+  const z = +el("z").value / 100; el("z-kotak").hidden = !!caraG; el("z-teks").textContent = koma(z, 2);
+  el("z-arti").textContent = caraG ? "Gerbang ini terbuka hanya kalau ada hujan lebih dari sekitar 0,75 mm. Isi memorinya, yaitu besarnya hujan terakhir, bertahan hampir sehari walaupun sudah lama kering." :
+    z < 0.15 ? "Hampir tidak ada yang disimpan. Memori hanya menyalin jam ini, jadi kejadian sebelumnya hilang." : z < 0.75 ? "Memori mengikuti suhu dengan sedikit terlambat. Goyangan kecil diredam." : z < 0.96 ? "Memori bergerak lambat dan mendekati rata-rata beberapa jam terakhir." : "Hampir semua isi lama dipertahankan. Memori nyaris tidak berubah oleh jam yang baru.";
+  gambarGerbang();
+}
+el("z").addEventListener("input", gerbang); tombol("cara-gerbang", c => { caraG = +c; gerbang(); });
+
+// ---------- D4 pohon ----------
+const LATIH = D.pohon.latih.slice().sort((a, b) => a[0] - b[0]), CEK = D.pohon.cek;
+function pohonKecil(t, dalam) {                                   // t: [masukan, sisa kesalahan], urut menurut masukan
+  const jumlah = t.reduce((s, p) => s + p[1], 0), rata = jumlah / t.length; let baik = null, kiri = 0;
+  if (dalam) for (let i = 1; i < t.length; i++) { kiri += t[i - 1][1]; if (i < 2 || t.length - i < 2 || t[i][0] === t[i - 1][0]) continue; const g = kiri ** 2 / i + (jumlah - kiri) ** 2 / (t.length - i); if (!baik || g > baik[0]) baik = [g, i]; }
+  if (!baik) return () => rata;
+  const i = baik[1], batas = (t[i - 1][0] + t[i][0]) / 2, a = pohonKecil(t.slice(0, i), dalam - 1), b = pohonKecil(t.slice(i), dalam - 1); return x => x < batas ? a(x) : b(x);
+}
+const XG = Array.from({ length: 181 }, (_, i) => 22 + i * 0.07), TAHAP = (() => {
+  const awal = LATIH.reduce((s, p) => s + p[1], 0) / LATIH.length, mae = (f, d) => f.reduce((s, v, i) => s + Math.abs(v - d[i][1]), 0) / d.length; let f = LATIH.map(() => awal), c = CEK.map(() => awal), g = XG.map(() => awal); const r = [];
+  for (let k = 0; k <= 150; k++) { r.push({ g, latih: mae(f, LATIH), cek: mae(c, CEK) }); const t = pohonKecil(LATIH.map((p, i) => [p[0], p[1] - f[i]]), 3); f = f.map((v, i) => v + 0.1 * t(LATIH[i][0])); c = c.map((v, i) => v + 0.1 * t(CEK[i][0])); g = g.map((v, i) => v + 0.1 * t(XG[i])); }
+  return r; })(), TERBAIK = TAHAP.reduce((a, t, i) => t.cek < TAHAP[a].cek ? i : a, 0);
+const gambarPohon = lukis("g-pohon", w => Math.max(260, Math.min(340, w * 0.5)), (w, h) => {
+  const x = skala(22.5, 34.5, L, w - R), y = skala(22.5, 35.5, h - 40, 26), t = TAHAP[+el("pohon").value], dalam = v => Math.max(22.5, Math.min(34.5, v)); let s = "";
+  for (const v of [24, 26, 28, 30, 32, 34]) s += garis(L, y(v), w - R, y(v)) + teks(L - 8, y(v) + 4.5, v, 'text-anchor="end"') + teks(x(v), h - 22, v, 'text-anchor="middle"');
+  s += teks(L, 14, "Suhu hari ini (°C)") + teks(w - R, h - 4, "Suhu kemarin pada jam yang sama (°C)", 'text-anchor="end"');
+  s += LATIH.map(p => `<circle cx="${x(dalam(p[0]))}" cy="${y(Math.max(22.5, Math.min(35.5, p[1])))}" r="4" fill="#cfe3e5" fill-opacity=".8"/>`).join("");
+  return s + lintas(XG.map((v, i) => [x(v), y(t.g[i])]).filter(p => p[0] >= L && p[0] <= w - R), W("xgb"), 3.2);
+});
+const gambarPohon2 = lukis("g-pohon2", 190, (w, h) => {
+  const x = skala(0, 150, L, w - R - 60), y = skala(0.5, 1.3, h - 40, 24), k = +el("pohon").value; let s = "";
+  for (const v of [0.6, 0.8, 1, 1.2]) s += garis(L, y(v), w - R - 60, y(v)) + teks(L - 8, y(v) + 4.5, koma(v), 'text-anchor="end"');
+  for (const v of [0, 50, 100, 150]) s += teks(x(v), h - 22, v, 'text-anchor="middle"');
+  s += teks(L, 13, "Meleset (°C)") + teks(w - R - 60, h - 4, "Jumlah pohon", 'text-anchor="end"');
+  for (const [n, c, u] of [["latih", "#cfe3e5", "contoh latih"], ["cek", "#ffd257", "contoh baru"]]) s += lintas(TAHAP.map((t, i) => [x(i), y(Math.min(1.3, t[n]))]).filter((p, i) => TAHAP[i][n] <= 1.3), c, 2.6) + teks(x(150) + 10, y(TAHAP[150][n]) - 3, u.split(" ")[0], 'class="terang"') + teks(x(150) + 10, y(TAHAP[150][n]) + 13, u.split(" ")[1], 'class="terang"') + (TAHAP[k][n] <= 1.3 ? `<circle cx="${x(k)}" cy="${y(TAHAP[k][n])}" r="5.5" fill="${c}" stroke="${W("papan")}" stroke-width="2"/>` : "");
+  return s + garis(x(TERBAIK), 24, x(TERBAIK), h - 38, "#fff", 1.2, 'stroke-dasharray="4 4"');
+});
+function pohon() {
+  const k = +el("pohon").value, t = TAHAP[k]; el("pohon-teks").textContent = k;
+  el("pohon-arti").textContent = (k === 0 ? "Belum ada pohon, jadi semua tebakan sama dengan rata-rata." : k < TERBAIK - 6 ? "Tebakan mulai mengikuti polanya, tetapi masih kasar." : k <= TERBAIK + 6 ? `Di sekitar ${TERBAIK} pohon, galat pada contoh baru paling kecil. Di sini penambahan pohon dihentikan.` : "Garisnya mulai mengejar titik satu per satu. Contoh latih makin cocok, contoh baru makin meleset.") + ` Meleset ${koma(t.latih, 2)} °C pada contoh latih dan ${koma(t.cek, 2)} °C pada contoh baru.`;
+  gambarPohon(); gambarPohon2();
+}
+el("pohon").addEventListener("input", pohon);
+
+// ---------- E5 kurva latih ----------
+const gambarLatih = lukis("g-latih", w => Math.max(260, Math.min(340, w * 0.46)), (w, h) => {
+  const T = D.latih, x = skala(1, T.length, L, w - R - 70), y = skala(0.28, 0.58, h - 40, 26), m = T.reduce((a, t, i) => t[1] < T[a][1] ? i : a, 0); let s = "";
+  for (const v of [0.3, 0.4, 0.5]) s += garis(L, y(v), w - R - 70, y(v)) + teks(L - 8, y(v) + 4.5, koma(v), 'text-anchor="end"');
+  for (const v of [1, 4, 8, 12, 16, 20, 24]) s += teks(x(v), h - 22, v, 'text-anchor="middle"');
+  s += teks(L, 14, "MSE pada skala normal") + teks(w - R - 70, h - 4, "Epoch", 'text-anchor="end"') + garis(x(m + 1), 26, x(m + 1), h - 38, "#fff", 1.2, 'stroke-dasharray="4 4"') + teks(x(m + 1) + 8, 40, "berhenti di sini", 'class="terang"');
+  for (const [k, c, n] of [[0, "#cfe3e5", "latih"], [1, "#ffd257", "validasi"]]) s += lintas(T.map((t, i) => [x(i + 1), y(t[k])]), c, 2.8) + teks(x(T.length) + 8, y(T.at(-1)[k]) + 4, n, 'class="terang"');
+  return s + `<circle cx="${x(m + 1)}" cy="${y(T[m][1])}" r="5.5" fill="#ffd257" stroke="${W("papan")}" stroke-width="2"/>`;
+});
+
+// ---------- F3 ambang hujan ----------
+let modelHujan = "xgb"; const A = D.ambang, nilaiHujan = (m, i) => { const [a, b, c] = A[m][i]; return { a, b, c, pod: a / (a + b), far: a + c ? c / (a + c) : 0, csi: a / (a + b + c) }; };
+const gambarCsi = lukis("g-csi", 190, (w, h) => {
+  const x = skala(0.05, 2, L, w - R), y = skala(0, 0.26, h - 40, 24), i = +el("ambang").value, t = A.ambang.map((v, k) => nilaiHujan(modelHujan, k).csi); let s = "";
+  for (const v of [0, 0.1, 0.2]) s += garis(L, y(v), w - R, y(v)) + teks(L - 8, y(v) + 4.5, koma(v), 'text-anchor="end"');
+  for (const v of [0.5, 1, 1.5, 2]) s += teks(x(v), h - 22, koma(v), 'text-anchor="middle"');
+  return s + teks(L, 13, "CSI") + teks(w - R, h - 4, "Ambang (mm)", 'text-anchor="end"') + lintas(t.map((v, k) => [x(A.ambang[k]), y(v)]), "#ffd257", 2.8) + `<circle cx="${x(A.ambang[i])}" cy="${y(t[i])}" r="6" fill="#ffd257" stroke="${W("papan")}" stroke-width="2"/>`;
+});
+function hujan() {
+  const i = +el("ambang").value, h = nilaiHujan(modelHujan, i), t = A.ambang.map((v, k) => nilaiHujan(modelHujan, k).csi), m = t.indexOf(Math.max(...t)), p = v => Math.round(100 * v) + "%";
+  el("ambang-teks").textContent = koma(A.ambang[i], 2) + " mm"; el("ambang").setAttribute("aria-valuetext", el("ambang-teks").textContent);
+  el("angka-hujan").innerHTML = [[p(h.pod), "jam hujan tertangkap (POD)"], [p(h.far), "tebakan hujan yang salah (FAR)"], [koma(h.csi, 2), "nilai gabungan (CSI), maksimal 1"]].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join("");
+  const pita = (n, a, b, ka, kb) => `<div><p>${n}</p><span role="img" aria-label="${ka} ${p(a / (a + b))}, ${kb} ${p(b / (a + b))}"><i style="width:${100 * a / (a + b)}%;background:#ffd257"></i><i style="flex:1;background:${W("lain")}"></i></span><p class="kecil">${ka} ${ribu(a)}, ${kb} ${ribu(b)}</p></div>`;
+  el("pecah-hujan").innerHTML = pita(`${ribu(h.a + h.b)} jam yang benar-benar hujan`, h.a, h.b, "tertangkap", "terlewat") + pita(`${ribu(h.a + h.c)} jam yang ditebak hujan`, h.a, h.c, "benar", "salah");
+  el("ambang-arti").textContent = i === m ? "Ini ambang dengan CSI tertinggi untuk pilihan ini." : A.ambang[i] < A.ambang[m] ? "Ambang rendah menangkap lebih banyak hujan, tetapi sering salah sangka." : "Ambang tinggi jarang salah sangka, tetapi banyak hujan terlewat.";
+  gambarCsi();
+}
+el("ambang").addEventListener("input", hujan); tombol("model-hujan", c => { modelHujan = c; hujan(); });
+
+// ---------- F4 Diebold-Mariano ----------
+const tanggalUji = i => new Date(Date.parse(D.hariAwal) + i * 864e5); let pasang = 0; el("hari").max = D.dm[0].d.length; el("pasangan").innerHTML = D.dm.map((d, i) => `<button type="button" data-c="${i}" aria-pressed="${!i}">${d.a} lawan ${d.b}</button>`).join("");
+const erfc = x => { const t = 1 / (1 + x / 2), k = [-1.26551223, 1.00002368, .37409196, .09678418, -.18628806, .27886807, -1.13520398, 1.48851587, -.82215223, .17087277]; return t * Math.exp(-(x ** 2) + k.reduceRight((s, c) => s * t + c, 0)); };
+/** Rumus yang sama dengan diebold_mariano() di src/whocry/evaluate.py, h = 2. */
+function dm(d) { const n = d.length, r = d.reduce((s, v) => s + v, 0) / n, g = k => d.slice(k).reduce((s, v, i) => s + (v - r) * (d[i] - r), 0) / n, h = 2, baku = Math.sqrt((g(0) + 2 * g(1)) / n), s = r / baku * Math.sqrt((n + 1 - 2 * h + h * (h - 1) / n) / n); return { r, baku, s, p: erfc(Math.abs(s) / Math.SQRT2) }; }
+const gambarDm = lukis("g-dm", w => Math.max(240, Math.min(320, w * 0.42)), (w, h) => {
+  const { d, a, b } = D.dm[pasang], n = +el("hari").value, m = Math.max(...d.map(Math.abs)) / 10, x = skala(0, d.length, L, w - R), y = skala(-m, m, h - 36, 24), { r } = dm(d.slice(0, n)); let s = "";
+  for (const v of tanda(-m, m, 5)) s += garis(L, y(v), w - R, y(v), v ? "var(--kisi)" : "#fff", v ? 1 : 1.4) + teks(L - 8, y(v) + 4.5, koma(v, 0), 'text-anchor="end"');
+  s += d.map((v, i) => `<rect x="${x(i).toFixed(1)}" y="${Math.min(y(0), y(v / 10)).toFixed(1)}" width="${Math.max(0.8, x(1) - x(0) - 0.4).toFixed(1)}" height="${Math.abs(y(v / 10) - y(0)).toFixed(1)}" fill="${i < n ? v < 0 ? "#ffd257" : "#cfe3e5" : "#fff"}" fill-opacity="${i < n ? 0.85 : 0.14}"/>`).join("");
+  return s + garis(L, y(r / 10), x(n), y(r / 10), "#e76624", 3) + teks(L + 4, 16, `${b} lebih akurat`) + teks(L + 4, h - 22, `${a} lebih akurat`) + d.map((v, i) => { const t = tanggalUji(i); return t.getUTCDate() === 1 && t.getUTCMonth() % 6 === 0 ? teks(x(i), h - 4, `${BULAN[t.getUTCMonth()].slice(0, 3)} ${t.getUTCFullYear()}`) : ""; }).join("");
+});
+function uji() {
+  const { d, a, b } = D.dm[pasang], n = +el("hari").value, { r, s, p } = dm(d.slice(0, n)); const t = tanggalUji(n - 1); el("hari-teks").textContent = `${n}, sampai ${t.getUTCDate()} ${BULAN[t.getUTCMonth()].slice(0, 3)} ${t.getUTCFullYear()}`;
+  el("dm-arti").innerHTML = `Rata-rata galat ${r < 0 ? a : b} ${koma(Math.abs(r) / 10, 1)} poin lebih kecil (garis jingga). Statistik ${koma(s, 1)}, nilai p ${p < 0.001 ? "di bawah 0,001" : koma(p, 3)}. <b>${p < 0.05 ? "Selisihnya nyata pada hari yang dipilih." : "Belum bisa dibedakan dari kebetulan."}</b>`;
+  gambarDm();
+}
+el("hari").addEventListener("input", uji); tombol("pasangan", c => { pasang = +c; uji(); });
+
+// ---------- G1 peringkat ----------
+const MUSIM = [["Semua bulan", "Jarak XGBoost ke yang lain jelas. GRU, TCN, LSTM, dan regresi linier berdekatan."], ["Des–Feb", "Musim hujan. Keunggulan model paling kecil, terutama untuk awan, karena langit hampir selalu tertutup."], ["Mar–Mei", "Peralihan ke kemarau. Urutannya hampir sama dengan rata-rata semua bulan."], ["Jun–Agu", "Kemarau. Keunggulan XGBoost paling besar."], ["Sep–Nov", "Peralihan ke musim hujan. TCN sedikit di atas GRU."]];
+const NAMA = { "Regresi linier": W("lin"), GRU: W("gru"), LSTM: W("lstm"), XGBoost: W("xgb") }, TAMPIL = D.peringkat.filter(r => !/^Nilai|Klimatologi/.test(r[0]));
+el("musim").innerHTML = MUSIM.map((m, i) => `<button type="button" data-c="${i}" aria-pressed="${!i}">${m[0]}</button>`).join("");
+function peringkat(i) {
+  el("musim-arti").textContent = MUSIM[i][1];
+  el("peringkat").innerHTML = TAMPIL.slice().sort((a, b) => a[1 + i] - b[1 + i]).map(r => { const v = -r[1 + i], [nama, lain] = r[0].split(" ("); return `<div><span>${nama}${lain ? ", tanpa tetangga" : ""}</span><span><i style="width:${100 * v / 20}%;--w:${NAMA[nama] ?? W("lain")}${lain ? ";opacity:.5" : ""}"></i></span><b>${koma(v)}%</b></div>`; }).join("");
+}
+tombol("musim", c => peringkat(+c));
+
+// ---------- G2 galat menurut jam ke depan ----------
+const SERI = [["XGBoost", W("xgb")], ["GRU", W("gru")], ["Regresi linier", W("lin")], ["naif", "#cfe3e5"]]; let ubahanJ = 0, jamJ = null;
+el("ubahan-jarak").innerHTML = UBAHAN.map((u, i) => `<button type="button" data-c="${i}" aria-pressed="${!i}">${u[0]}</button>`).join("");
+el("legenda-jarak").innerHTML = SERI.map(([n, w]) => `<span><i${n === "naif" ? ' class="titik"' : ""} style="--w:${w}"></i>${n === "naif" ? "Naif terbaik" : n}</span>`).join("");
+const gambarJarak = lukis("g-jarak", w => Math.max(270, Math.min(360, w * 0.5)), (w, h) => {
+  const nilai = SERI.map(([n]) => D.jarak[n][ubahanJ]), b = Math.max(...nilai.flat()) * 1.08, x = skala(1, 24, L + 8, w - R - 8), y = skala(0, b, h - 40, 28); let s = teks(L, 14, `Rata-rata meleset (${["°C", "poin", "poin", "mm/jam"][ubahanJ]})`);
+  for (const v of tanda(0, b, 5)) s += garis(L, y(v), w - R, y(v), v ? "var(--kisi)" : "#fff", v ? 1 : 1.4) + teks(L - 8, y(v) + 4.5, koma(v, b < 4 ? 1 : 0), 'text-anchor="end"');
+  for (const j of [1, 6, 12, 18, 24]) s += teks(x(j), h - 20, j, 'text-anchor="middle"');
+  s += teks(w - R, h - 3, "Jam ke depan", 'text-anchor="end"') + SERI.map(([n, c], i) => lintas(nilai[i].map((v, j) => [x(j + 1), y(v)]), c, 2.8, n === "naif" ? 'stroke-dasharray="2 6"' : "")).reverse().join("");
+  return s + (jamJ == null ? "" : garis(x(jamJ), 24, x(jamJ), h - 38, "#fff", 1) + SERI.map(([, c], i) => `<circle cx="${x(jamJ)}" cy="${y(nilai[i][jamJ - 1])}" r="5" fill="${c}" stroke="${W("papan")}" stroke-width="2"/>`).join(""));
+});
+function jarak() {
+  const [, satuan] = UBAHAN[ubahanJ], d = ubahanJ === 1 || ubahanJ === 2 ? 1 : 2, a = n => koma(D.jarak[n][ubahanJ][(jamJ ?? 1) - 1], ubahanJ === 3 ? 3 : d);
+  el("baca-jarak").textContent = jamJ == null ? "Sentuh grafiknya untuk membaca angka tiap jam." : `${jamJ} jam ke depan: XGBoost ${a("XGBoost")}, GRU ${a("GRU")}, regresi linier ${a("Regresi linier")}, naif terbaik ${a("naif")} ${satuan === "%" ? "poin" : satuan === "mm" ? "mm/jam" : satuan}.`;
+  gambarJarak();
+}
+tombol("ubahan-jarak", c => { ubahanJ = +c; jarak(); });
+for (const j of ["pointermove", "pointerdown"]) el("g-jarak").addEventListener(j, e => { const k = el("g-jarak").getBoundingClientRect(); jamJ = Math.max(1, Math.min(24, Math.round(skala(L + 8, k.width - R - 8, 1, 24)(e.clientX - k.left)))); jarak(); });
+el("g-jarak").addEventListener("pointerleave", e => { if (e.pointerType === "mouse") { jamJ = null; jarak(); } });
+
+// ---------- H3 strategi, H5 XGBoost, H4 gerbang ----------
+const STRATEGI = { "R4-1": "R4 tiap minggu", "R2R-4": "R2R tiap 4 minggu", "R2R-1": "R2R tiap minggu", "KONTROL-1": "Kontrol: data lama saja", ONLINE: "ONLINE tiap hari", "R1-4-jendela": "R1 dari nol tiap 4 minggu, setahun terakhir" };
+el("strategi").innerHTML = D.ulang.filter(r => STRATEGI[r[0]]).map(([k, v, biaya, nyata]) => `<div class="${nyata ? "" : "redup"}"><span>${STRATEGI[k]}</span><span><i style="width:${100 * Math.max(Math.abs(v), 0.02) / 3.8}%;${v > 0 ? `background:none;box-shadow:inset 0 0 0 2px ${W("lain")}` : `--w:${k.startsWith("KONTROL") || !nyata ? W("lain") : "#ffd257"}`}"></i></span><b>${v > 0 ? "memburuk " : ""}${koma(Math.abs(v))}% <span style="font-weight:500;color:var(--kabur)">· ${koma(biaya, 1)} jt</span></b></div>`).join("");
+el("ulang-xgb").innerHTML = balok([["Tambah data 2024 saja", 0.53, W("lain")], ["Tiap 12 bulan", 0.81, "#ffd257"], ["Tiap 6 bulan", 0.95, "#ffd257"], ["Tiap 3 bulan", 1.02, "#ffd257"]], 1.1, "%");
+const terima = D.gerbang.filter(g => g[2]).length, hampir = D.gerbang.find(g => !g[2] && g[1] > 0.95);
+el("gerbang-arti").textContent = `Dari ${D.gerbang.length} percobaan sejak 13 Oktober 2026, ${terima} diterima. Pada ${+hampir[0].slice(8)} November perbaikannya ${koma(hampir[1], 2)}%, sedikit di bawah batas, jadi ditolak.`;
+const gambarGerbang4 = lukis("g-gerbang4", w => Math.max(240, Math.min(320, w * 0.42)), (w, h) => {
+  const G = D.gerbang, x = skala(-0.5, G.length - 0.5, L, w - R), y = skala(-1.2, 4.6, h - 38, 26), l = Math.min(34, (x(1) - x(0)) * 0.66); let s = teks(L, 14, "Perbaikan model baru (%)") + (w < 520 ? `<rect x="${w - R - 66}" y="4" width="11" height="11" rx="2" fill="#ffd257"/>` + teks(w - R, 14, "diterima", 'text-anchor="end" class="terang"') : "");
+  for (const v of [-1, 0, 2, 4]) s += garis(L, y(v), w - R, y(v), v ? "var(--kisi)" : "#fff", v ? 1 : 1.4) + teks(L - 8, y(v) + 4.5, koma(v, 0), 'text-anchor="end"');
+  G.forEach(([t, v, ya], i) => { s += `<rect x="${x(i) - l / 2}" y="${Math.min(y(0), y(v))}" width="${l}" height="${Math.max(1.5, Math.abs(y(v) - y(0)))}" rx="3" fill="${ya ? "#ffd257" : W("lain")}"/>`; if (ya && w >= 520) s += teks(x(i), y(v) - 7, "diterima", 'text-anchor="middle" class="terang"'); if (i % (w < 620 ? 3 : 2) === 0) s += teks(x(i), h - 8, `${+t.slice(8)} ${BULAN[+t.slice(5, 7) - 1].slice(0, 3)}`, 'text-anchor="middle"'); });
+  return s + garis(L, y(1), w - R, y(1), "#e76624", 2, 'stroke-dasharray="6 5"') + teks(x(2), y(1) - 7, "batas 1%", 'text-anchor="middle" class="terang"');
+});
+
+// ---------- J5 peluang hujan ----------
+const Q = D.peluang, peluangMm = v => { const i = Math.max(1, Q.mm.findIndex(m => m >= v)), [a, b] = [Q.mm[i - 1], Q.mm[i]]; return Q.p[0][i - 1] + (Q.p[0][i] - Q.p[0][i - 1]) * (v - a) / (b - a); };
+const mmNilai = () => (+el("mm").value / 60) ** 2 * 15;
+const gambarPeluang = lukis("g-peluang", w => Math.max(260, Math.min(330, w * 0.46)), (w, h) => {
+  const x = v => L + Math.sqrt(v / 15) * (w - R - L), y = skala(0, 1, h - 40, 26), v = mmNilai(), t = Array.from({ length: 121 }, (_, i) => (i / 120) ** 2 * 15); let s = teks(L, 14, "Peluang benar-benar hujan");
+  for (const q of [0, 0.25, 0.5, 0.75, 1]) s += garis(L, y(q), w - R, y(q)) + teks(L - 8, y(q) + 4.5, Math.round(q * 100) + "%", 'text-anchor="end"');
+  for (const q of [0, 0.5, 1, 2, 5, 10, 15]) s += teks(x(q), h - 22, koma(q, q === 0.5 ? 1 : 0), 'text-anchor="middle"');
+  return s + teks(w - R, h - 4, "Jumlah tebakan 6 jam (mm)", 'text-anchor="end"') + lintas(t.map(q => [x(q), y(peluangMm(q))]), "#ffd257", 3) + garis(x(v), y(peluangMm(v)), x(v), y(0), "#fff", 1.2, 'stroke-dasharray="4 4"') + `<circle cx="${x(v)}" cy="${y(peluangMm(v))}" r="6.5" fill="#fff"/>`;
+});
+function peluang() { const v = mmNilai(); el("mm-teks").textContent = koma(v) + " mm"; el("mm").setAttribute("aria-valuetext", el("mm-teks").textContent); el("peluang-angka").textContent = Math.max(5, Math.min(95, Math.round(peluangMm(v) * 20) * 5)) + "%"; gambarPeluang(); }
+el("mm").addEventListener("input", peluang);
+
+contoh(); jendela(); tetangga(); gerbang(); pohon(); hujan(); uji(); peringkat(0); jarak(); peluang();
+}
+</script>
+</body>
+</html>

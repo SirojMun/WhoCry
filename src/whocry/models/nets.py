@@ -47,20 +47,27 @@ class LinearRegression(nn.Module):
 
 
 class RNNForecaster(nn.Module):
-    """LSTM atau GRU; hidden state langkah terakhir -> kepala linier -> 24 × 4 keluaran."""
+    """LSTM atau GRU; hidden state langkah terakhir -> kepala linier -> 24 × 4 keluaran.
 
-    def __init__(self, cell, n_features, n_out, n_targets, hidden=64, layers=1, dropout=0.0):
+    residual=True: ŷ(t+h) = w_h · y(t) + f(x). Bobot nilai terakhir w_h dipelajari per horizon dan target,
+    mulai dari 1 pada jam pertama lalu meluruh, karena nilai terakhir hanya berguna untuk horizon pendek.
+    """
+
+    def __init__(self, cell, n_features, n_out, n_targets, hidden=64, layers=1, dropout=0.0, residual=False):
         super().__init__()
         rnn_cls = {"lstm": nn.LSTM, "gru": nn.GRU}[cell]
-        self.n_out, self.n_targets = n_out, n_targets
+        self.n_out, self.n_targets, self.residual = n_out, n_targets, residual
         self.rnn = rnn_cls(n_features, hidden, num_layers=layers, batch_first=True,
                            dropout=dropout if layers > 1 else 0.0)
         self.dropout = nn.Dropout(dropout)
         self.head = nn.Linear(hidden, n_out * n_targets)
+        if residual:
+            self.last_weight = nn.Parameter(torch.exp(-torch.arange(n_out) / 6.0)[:, None].repeat(1, n_targets))
 
     def forward(self, x):
         out, _ = self.rnn(x)
-        return self.head(self.dropout(out[:, -1])).view(-1, self.n_out, self.n_targets)
+        y = self.head(self.dropout(out[:, -1])).view(-1, self.n_out, self.n_targets)
+        return y + self.last_weight * x[:, -1:, : self.n_targets] if self.residual else y
 
 
 def build_model(name, n_in, n_features, n_out, n_targets, **hp):

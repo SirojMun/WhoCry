@@ -1,0 +1,9 @@
+stasiun,sumber,n_temperature_2m,bias_temperature_2m,mae_temperature_2m,n_relative_humidity_2m,bias_relative_humidity_2m,mae_relative_humidity_2m,n_cloud_cover,bias_cloud_cover,mae_cloud_cover,hujan_lebat,hujan_lebat_terdeteksi
+Tegal,IFS,5451,-1.21,1.373,5443,2.186,5.795,5456,6.451,26.214,6,0
+Tegal,ERA5,5451,0.052,0.847,5443,5.452,6.465,5456,7.844,20.749,6,1
+Cilacap,IFS,7050,-1.149,1.259,7048,1.243,4.658,7050,10.009,25.029,20,1
+Cilacap,ERA5,7050,-0.638,1.011,7048,2.428,4.85,7050,10.466,22.596,20,1
+Semarang (kota),IFS,5576,-1.043,1.574,5575,2.435,7.359,5578,5.228,26.98,16,0
+Semarang (kota),ERA5,5576,-0.317,0.783,5575,3.915,5.953,5578,3.147,22.068,16,1
+Semarang (Ahmad Yani),IFS,16634,-0.741,1.232,16631,0.055,6.707,7414,3.73,27.383,15,0
+Semarang (Ahmad Yani),ERA5,16634,-0.033,0.712,16631,1.595,5.318,7414,1.917,23.868,15,1

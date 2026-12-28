@@ -1,5 +1,8 @@
 """Tes pipeline fitur, terutama pencegahan kebocoran data."""
 
+import sys
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -7,6 +10,9 @@ import pytest
 from whocry.features import build
 from whocry.features.build import DYNAMIC_NAMES, VARIANTS, prepare, sample_index
 from whocry.features.spatial import coast_distances, idw_weights
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from screen_models import xgb_inputs
 
 N_IN, N_OUT = 24, 24
 
@@ -72,6 +78,22 @@ def test_no_future_information_in_inputs(setup):
     assert np.array_equal(tx[:, -1] - loc_offset[:, 0], idx[:, 0])
     assert np.array_equal(ty - loc_offset, idx[:, :1] + np.arange(1, N_OUT + 1))
     assert (tx.max(axis=1) < ty.min(axis=1)).all()
+
+
+@pytest.mark.parametrize("variant", ["S0", "S4"])
+def test_inputs_unchanged_when_future_is_corrupted(setup, variant):
+    """Semua jam sesudah waktu terbit dirusak; masukan GRU dan XGBoost harus tetap sama persis."""
+    loc, hourly, kw = setup
+    data, index, meta = prepare(hourly, loc, variant, **kw)
+    t0 = index["val"][0, 0]                      # sesudah masa latih, jadi normalisasinya tidak ikut berubah
+    broken = hourly.copy()
+    values = broken.columns.difference(["adm2", "time"])
+    broken.loc[broken["time"] > meta["times"][t0], values] = 1e6
+    other = prepare(broken, loc, variant, **kw)[0]
+    assert np.abs(other.X[t0 + 1]).max() > 1e3   # masa depannya memang rusak
+    idx = np.column_stack([np.full(len(loc), t0), np.arange(len(loc))])
+    assert np.array_equal(data.batch_inputs(idx), other.batch_inputs(idx))
+    assert np.array_equal(xgb_inputs(data, idx), xgb_inputs(other, idx))
 
 
 def test_splits_do_not_overlap(setup):
@@ -158,3 +180,13 @@ def test_s4_uses_upwind_neighbor(setup):
     x, _ = data.batch(index["train"][:8])
     assert x.shape[2] == data.n_features
     assert np.isfinite(x).all()
+
+
+@pytest.mark.parametrize("variant", ["S0", "S1", "S2", "S3", "S4"])
+def test_precompute_gives_identical_batches(setup, variant):
+    loc, hourly, kw = setup
+    data, index, _ = prepare(hourly, loc, variant, **kw)
+    idx = np.concatenate([index["train"][::37], index["test"][-50:]])
+    x, y = data.batch(idx)
+    x2, y2 = data.precompute().batch(idx)
+    assert np.array_equal(x, x2) and np.array_equal(y, y2)

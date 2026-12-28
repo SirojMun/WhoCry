@@ -1,0 +1,56 @@
+a,b,model_a,model_b,selisih,p_harian,p_mingguan,nyata_harian,nyata_mingguan
+xgboost_S4,xgboost_S0,XGBoost,XGBoost (tanpa fitur spasial),-1.99492,0.0,0.0,True,True
+xgboost_S4,gru_S4,XGBoost,GRU,-4.881,0.0,0.0,True,True
+xgboost_S4,tcn_S4,XGBoost,TCN,-5.34679,0.0,0.0,True,True
+xgboost_S4,gru_S0,XGBoost,GRU (tanpa fitur spasial),-5.40719,0.0,0.0,True,True
+xgboost_S4,lstm_S4,XGBoost,LSTM,-6.16083,0.0,0.0,True,True
+xgboost_S4,linear_S4,XGBoost,Regresi linier,-6.45325,0.0,0.0,True,True
+xgboost_S4,linear_S0,XGBoost,Regresi linier (tanpa fitur spasial),-7.52503,0.0,0.0,True,True
+xgboost_S4,seasonal_naive_S0,XGBoost,Nilai 24 jam lalu,-33.36356,0.0,0.0,True,True
+xgboost_S4,climatology_S0,XGBoost,Klimatologi,-34.97025,0.0,0.0,True,True
+xgboost_S4,persistence_S0,XGBoost,Nilai terakhir (persistence),-55.74896,0.0,0.0,True,True
+xgboost_S0,gru_S4,XGBoost (tanpa fitur spasial),GRU,-2.94482,0.0,0.0,True,True
+xgboost_S0,tcn_S4,XGBoost (tanpa fitur spasial),TCN,-3.4201,0.0,0.0,True,True
+xgboost_S0,gru_S0,XGBoost (tanpa fitur spasial),GRU (tanpa fitur spasial),-3.48172,0.0,0.0,True,True
+xgboost_S0,lstm_S4,XGBoost (tanpa fitur spasial),LSTM,-4.2507,0.0,0.0,True,True
+xgboost_S0,linear_S4,XGBoost (tanpa fitur spasial),Regresi linier,-4.54908,0.0,0.0,True,True
+xgboost_S0,linear_S0,XGBoost (tanpa fitur spasial),Regresi linier (tanpa fitur spasial),-5.64267,0.0,0.0,True,True
+xgboost_S0,seasonal_naive_S0,XGBoost (tanpa fitur spasial),Nilai 24 jam lalu,-32.00716,0.0,0.0,True,True
+xgboost_S0,climatology_S0,XGBoost (tanpa fitur spasial),Klimatologi,-33.64655,0.0,0.0,True,True
+xgboost_S0,persistence_S0,XGBoost (tanpa fitur spasial),Nilai terakhir (persistence),-54.84821,0.0,0.0,True,True
+gru_S4,tcn_S4,GRU,TCN,-0.4897,0.0,0.00203,True,True
+gru_S4,gru_S0,GRU,GRU (tanpa fitur spasial),-0.55319,0.0,0.0,True,True
+gru_S4,lstm_S4,GRU,LSTM,-1.34551,0.0,0.0,True,True
+gru_S4,linear_S4,GRU,Regresi linier,-1.65293,0.0,0.0,True,True
+gru_S4,linear_S0,GRU,Regresi linier (tanpa fitur spasial),-2.77971,0.0,0.0,True,True
+gru_S4,seasonal_naive_S0,GRU,Nilai 24 jam lalu,-29.94414,0.0,0.0,True,True
+gru_S4,climatology_S0,GRU,Klimatologi,-31.63327,0.0,0.0,True,True
+gru_S4,persistence_S0,GRU,Nilai terakhir (persistence),-53.47823,0.0,0.0,True,True
+tcn_S4,gru_S0,TCN,GRU (tanpa fitur spasial),-0.06381,0.42997,0.6443,False,False
+tcn_S4,lstm_S4,TCN,LSTM,-0.86002,0.0,0.0,True,True
+tcn_S4,linear_S4,TCN,Regresi linier,-1.16896,0.0,0.0,True,True
+tcn_S4,linear_S0,TCN,Regresi linier (tanpa fitur spasial),-2.30128,0.0,0.0,True,True
+tcn_S4,seasonal_naive_S0,TCN,Nilai 24 jam lalu,-29.59939,0.0,0.0,True,True
+tcn_S4,climatology_S0,TCN,Klimatologi,-31.29683,0.0,0.0,True,True
+tcn_S4,persistence_S0,TCN,Nilai terakhir (persistence),-53.24929,0.0,0.0,True,True
+gru_S0,lstm_S4,GRU (tanpa fitur spasial),LSTM,-0.79672,0.0,0.0,True,True
+gru_S0,linear_S4,GRU (tanpa fitur spasial),Regresi linier,-1.10586,0.0,0.0,True,True
+gru_S0,linear_S0,GRU (tanpa fitur spasial),Regresi linier (tanpa fitur spasial),-2.2389,0.0,0.0,True,True
+gru_S0,seasonal_naive_S0,GRU (tanpa fitur spasial),Nilai 24 jam lalu,-29.55444,0.0,0.0,True,True
+gru_S0,climatology_S0,GRU (tanpa fitur spasial),Klimatologi,-31.25297,0.0,0.0,True,True
+gru_S0,persistence_S0,GRU (tanpa fitur spasial),Nilai terakhir (persistence),-53.21945,0.0,0.0,True,True
+lstm_S4,linear_S4,LSTM,Regresi linier,-0.31162,0.16161,0.34949,False,False
+lstm_S4,linear_S0,LSTM,Regresi linier (tanpa fitur spasial),-1.45376,0.0,8e-05,True,True
+lstm_S4,seasonal_naive_S0,LSTM,Nilai 24 jam lalu,-28.98867,0.0,0.0,True,True
+lstm_S4,climatology_S0,LSTM,Klimatologi,-30.70084,0.0,0.0,True,True
+lstm_S4,persistence_S0,LSTM,Nilai terakhir (persistence),-52.84374,0.0,0.0,True,True
+linear_S4,linear_S0,Regresi linier,Regresi linier (tanpa fitur spasial),-1.14572,0.0,0.0,True,True
+linear_S4,seasonal_naive_S0,Regresi linier,Nilai 24 jam lalu,-28.7667,0.0,0.0,True,True
+linear_S4,climatology_S0,Regresi linier,Klimatologi,-30.48422,0.0,0.0,True,True
+linear_S4,persistence_S0,Regresi linier,Nilai terakhir (persistence),-52.69633,0.0,0.0,True,True
+linear_S0,seasonal_naive_S0,Regresi linier (tanpa fitur spasial),Nilai 24 jam lalu,-27.94111,0.0,0.0,True,True
+linear_S0,climatology_S0,Regresi linier (tanpa fitur spasial),Klimatologi,-29.67854,0.0,0.0,True,True
+linear_S0,persistence_S0,Regresi linier (tanpa fitur spasial),Nilai terakhir (persistence),-52.14809,0.0,0.0,True,True
+seasonal_naive_S0,climatology_S0,Nilai 24 jam lalu,Klimatologi,-2.41112,0.06375,0.28125,False,False
+seasonal_naive_S0,persistence_S0,Nilai 24 jam lalu,Nilai terakhir (persistence),-33.59333,0.0,0.0,True,True
+climatology_S0,persistence_S0,Klimatologi,Nilai terakhir (persistence),-31.95262,0.0,0.0,True,True

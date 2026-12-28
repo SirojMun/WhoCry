@@ -1,0 +1,17 @@
+variabel,horizon,mae_live,mae_final,selisih_pct,hari,p_value
+temperature_2m,1 jam,0.5901,0.4323,36.4889,68,0.0
+temperature_2m,2–6 jam,0.7273,0.6741,7.8971,68,0.0
+temperature_2m,7–12 jam,0.8079,0.7993,1.0655,68,0.0245
+temperature_2m,13–24 jam,0.7575,0.7348,3.0833,68,0.0002
+relative_humidity_2m,1 jam,3.4948,2.5291,38.1872,68,0.0
+relative_humidity_2m,2–6 jam,4.3262,4.1713,3.7136,68,0.0002
+relative_humidity_2m,7–12 jam,4.974,4.985,-0.2207,68,0.5165
+relative_humidity_2m,13–24 jam,4.7535,4.7445,0.1905,68,0.2944
+cloud_cover,1 jam,14.3386,10.9361,31.1132,68,0.0
+cloud_cover,2–6 jam,18.655,17.8657,4.4179,68,0.0062
+cloud_cover,7–12 jam,20.233,19.8578,1.8895,68,0.018
+cloud_cover,13–24 jam,20.653,20.3847,1.3163,68,0.0321
+precipitation,1 jam,0.2279,0.1853,23.0158,68,0.0002
+precipitation,2–6 jam,0.2638,0.2599,1.489,68,0.2181
+precipitation,7–12 jam,0.301,0.3022,-0.3991,68,0.9597
+precipitation,13–24 jam,0.2696,0.2719,-0.862,68,0.131

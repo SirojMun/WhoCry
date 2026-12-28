@@ -3,6 +3,7 @@
 Tahap (dijalankan berurutan sesuai STAGES, dibatasi TIME_BUDGET_H per sesi):
   search  — baseline, regresi linier S0–S4, random search hiperparameter GRU (S1)
   main    — LSTM & GRU × S0–S4 × 3 seed dengan hiperparameter terbaik dari search
+  residual — LSTM & GRU S0/S4 × 3 seed dengan nilai terakhir berbobot per horizon (dibandingkan dengan main)
   retrain — simulasi walk-forward R0–R3 pada model & varian dengan loss validasi terendah
 
 Pemilihan hiperparameter dan model hanya memakai data validasi (bukan data uji).
@@ -110,6 +111,13 @@ for stage in STAGES:
         for model, variant, seed in itertools.product(["lstm", "gru"], VARIANTS, [0, 1, 2]):
             if time_left():
                 cfg = TrainConfig(model=model, seed=seed, max_epochs=30, max_train_samples=1_000_000, **best)
+                run(cfg, variant, hourly, locations, out)
+
+    elif stage == "residual":
+        for model, variant, seed in itertools.product(["gru", "lstm"], ["S4", "S0"], [0, 1, 2]):
+            if time_left():
+                cfg = TrainConfig(model=model, seed=seed, max_epochs=30, max_train_samples=1_000_000,
+                                  residual=True, **best_hparams())
                 run(cfg, variant, hourly, locations, out)
 
     elif stage == "retrain":

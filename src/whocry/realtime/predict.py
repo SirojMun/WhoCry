@@ -73,7 +73,9 @@ def load_artifact(model_dir, locations):
         return None
     cfg = json.loads((model_dir / "config.json").read_text())
     sc = np.load(model_dir / "scaler.npz")
-    hp = {k: cfg[k] for k in ("hidden", "layers", "dropout")} if cfg["model"] in ("lstm", "gru") else {}
+    hp = {}
+    if cfg["model"] in ("lstm", "gru"):   # "residual" belum ada di config.json model lama
+        hp = {k: cfg[k] for k in ("hidden", "layers", "dropout")} | {"residual": cfg.get("residual", False)}
     model = build_model(cfg["model"], settings.INPUT_HOURS, cfg["n_features"],
                         settings.HORIZON_HOURS, len(TARGET_NAMES), **hp)
     model.load_state_dict(torch.load(model_dir / "model.pt", map_location="cpu"))
